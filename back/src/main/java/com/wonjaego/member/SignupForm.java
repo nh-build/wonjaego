@@ -1,7 +1,11 @@
 package com.wonjaego.member;
 
+import com.wonjaego.legal.ConsentItem;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,4 +27,28 @@ public class SignupForm {
     @NotBlank
     @Email
     private String email;
+
+    // 필수 약관 동의 — "전체 동의"는 화면(JS) 편의 기능일 뿐 서버로 오지 않고, 서버는 항목별로만 검증한다.
+    @AssertTrue(message = "이용약관에 동의해주세요.")
+    private boolean agreeTermsOfService;
+
+    @AssertTrue(message = "개인정보 수집·이용에 동의해주세요.")
+    private boolean agreePrivacyCollection;
+
+    @AssertTrue(message = "만 14세 이상만 가입할 수 있어요.")
+    private boolean agreeAgeOver14;
+
+    public Set<ConsentItem> agreedConsentItems() {
+        Set<ConsentItem> items = EnumSet.noneOf(ConsentItem.class);
+        if (agreeTermsOfService) {
+            items.add(ConsentItem.TERMS_OF_SERVICE);
+        }
+        if (agreePrivacyCollection) {
+            items.add(ConsentItem.PRIVACY_COLLECTION);
+        }
+        if (agreeAgeOver14) {
+            items.add(ConsentItem.AGE_OVER_14);
+        }
+        return items;
+    }
 }

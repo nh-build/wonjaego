@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Gemini(AI 상품명 추천) 데이터 전송 고지의 단일 출처.
+     개인정보처리방침의 국외이전 항목과 상품 등록 화면의 안내 문구가 둘 다 여기를 참조한다.
+     지금은 Gemini API 무료 등급이라 전송된 데이터가 Google의 서비스 개선·모델 학습에 쓰일 수 있다 —
+     유료 등급으로 바꾸면 이 파일만 고치면 두 화면이 함께 바뀐다. -->
+
+<div th:fragment="transfer" class="legal-card">
+    <div class="legal-card-title">Google LLC — Gemini API</div>
+    <dl>
+        <dt>이전 국가</dt><dd>미국 등 (Google 데이터센터 소재지)</dd>
+        <dt>이전 항목</dt><dd>상품 사진·선택한 분류</dd>
+        <dt>이용 목적</dt><dd>상품명 추천</dd>
+        <dt>이전 시기·방법</dt><dd>AI 상품명 추천을 실행할 때마다 네트워크로 전송</dd>
+        <dt>보유기간</dt><dd>Google 정책에 따름(서비스 개선 및 AI 모델 학습에 이용될 수 있음)</dd>
+        <dt>거부 방법</dt><dd>AI 추천 미사용 시 전송 안 됨</dd>
+        <dt>연락처</dt><dd><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></dd>
+    </dl>
+</div>
+
+<p th:fragment="notice" class="gemini-notice">사진이 Google Gemini로 전송되며 AI 학습에 쓰일 수 있어요. 사람 얼굴이 나온 사진은 피해 주세요.</p>
+
+</html>

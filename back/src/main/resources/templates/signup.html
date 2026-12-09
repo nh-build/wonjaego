@@ -39,6 +39,36 @@
                                class="input input-bordered rounded-full w-full">
                         <span class="text-error text-sm" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></span>
                     </div>
+                    <div class="consent-box">
+                        <label class="consent-label consent-all">
+                            <input type="checkbox" id="consent-all" class="checkbox checkbox-sm">
+                            <span>전체 동의</span>
+                        </label>
+                        <div class="consent-divider"></div>
+                        <div class="consent-row">
+                            <label class="consent-label">
+                                <input type="checkbox" th:field="*{agreeTermsOfService}" class="checkbox checkbox-sm consent-item">
+                                <span><span class="consent-required">(필수)</span> 이용약관 동의</span>
+                            </label>
+                            <a href="/terms" target="_blank" rel="noopener" class="consent-view">보기</a>
+                        </div>
+                        <span class="text-error text-sm" th:if="${#fields.hasErrors('agreeTermsOfService')}" th:errors="*{agreeTermsOfService}"></span>
+                        <div class="consent-row">
+                            <label class="consent-label">
+                                <input type="checkbox" th:field="*{agreePrivacyCollection}" class="checkbox checkbox-sm consent-item">
+                                <span><span class="consent-required">(필수)</span> 개인정보 수집·이용 동의</span>
+                            </label>
+                            <a href="/privacy" target="_blank" rel="noopener" class="consent-view">보기</a>
+                        </div>
+                        <span class="text-error text-sm" th:if="${#fields.hasErrors('agreePrivacyCollection')}" th:errors="*{agreePrivacyCollection}"></span>
+                        <div class="consent-row">
+                            <label class="consent-label">
+                                <input type="checkbox" th:field="*{agreeAgeOver14}" class="checkbox checkbox-sm consent-item">
+                                <span><span class="consent-required">(필수)</span> 만 14세 이상입니다</span>
+                            </label>
+                        </div>
+                        <span class="text-error text-sm" th:if="${#fields.hasErrors('agreeAgeOver14')}" th:errors="*{agreeAgeOver14}"></span>
+                    </div>
                     <button type="submit" class="btn btn-primary rounded-full mt-2">회원가입</button>
                 </form>
 
@@ -49,6 +79,19 @@
         </div>
     </main>
 
+    <style>
+        .consent-box {
+            display: flex; flex-direction: column; gap: 8px;
+            background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+        }
+        .consent-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .consent-label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+        .consent-all { font-weight: 800; }
+        .consent-divider { height: 1px; background: var(--line); }
+        .consent-required { color: var(--sub); }
+        .consent-view { flex-shrink: 0; font-size: 0.82rem; color: var(--sub); text-decoration: underline; text-underline-offset: 2px; }
+    </style>
+
     <script th:inline="none">
         (function () {
             var form = document.querySelector('form');
@@ -57,6 +100,20 @@
             var error = document.getElementById('password-confirm-error');
             if (!form || !password || !confirm || !error) {
                 return;
+            }
+
+            // "전체 동의"는 화면 편의 기능 — 서버로 보내지 않고, 서버는 필수 항목을 하나씩 검증한다.
+            var consentAll = document.getElementById('consent-all');
+            var consentItems = Array.prototype.slice.call(document.querySelectorAll('.consent-item'));
+            function syncConsentAll() {
+                consentAll.checked = consentItems.every(function (item) { return item.checked; });
+            }
+            if (consentAll) {
+                consentAll.addEventListener('change', function () {
+                    consentItems.forEach(function (item) { item.checked = consentAll.checked; });
+                });
+                consentItems.forEach(function (item) { item.addEventListener('change', syncConsentAll); });
+                syncConsentAll();
             }
 
             form.addEventListener('submit', function (event) {

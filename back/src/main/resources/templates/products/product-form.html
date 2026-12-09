@@ -95,6 +95,12 @@
             }
             @keyframes suggestion-spin { to { transform: rotate(360deg); } }
             .suggestion-error { font-size: 0.8rem; color: var(--color-warn-text); }
+            .gemini-notice-box {
+                background: var(--color-warn-bg); border-radius: 10px; padding: 8px 10px;
+                font-size: 0.78rem; line-height: 1.5; color: var(--color-text);
+            }
+            .gemini-notice-box .gemini-notice { margin: 0; word-break: keep-all; }
+            .gemini-notice-link { color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 2px; }
             .suggestion-results { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
             .suggestion-result-card {
                 background: var(--color-tile); border: 1px solid var(--color-card-border); border-radius: 10px;
@@ -300,6 +306,10 @@
                     <div id="name-suggestion-panel" class="suggestion-panel hidden">
                         <p class="suggestion-panel-title">AI 상품명 추천 (선택)</p>
                         <p class="field-hint-inline">상품 사진과 위에서 고른 카테고리를 바탕으로 상품명을 지어드려요.</p>
+                        <div class="gemini-notice-box">
+                            <p th:replace="~{fragments/gemini-disclosure :: notice}"></p>
+                            <a href="/privacy" target="_blank" rel="noopener" class="gemini-notice-link">개인정보처리방침</a>
+                        </div>
                         <button type="button" id="name-suggestion-button" class="suggestion-generate-button" disabled>
                             이름 생성
                         </button>

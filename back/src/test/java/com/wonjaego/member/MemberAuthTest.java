@@ -1,5 +1,6 @@
 package com.wonjaego.member;
 
+import static com.wonjaego.testsupport.AuthTestSupport.withRequiredConsents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
@@ -33,12 +34,12 @@ class MemberAuthTest {
     private MemberRepository memberRepository;
 
     private MvcResult signUp(String username, String password, String businessName) throws Exception {
-        return mockMvc.perform(post("/signup")
+        return mockMvc.perform(withRequiredConsents(post("/signup")
                         .with(csrf())
                         .param("username", username)
                         .param("password", password)
                         .param("businessName", businessName)
-                        .param("email", username + "@example.com"))
+                        .param("email", username + "@example.com")))
                 .andReturn();
     }
 
@@ -54,12 +55,12 @@ class MemberAuthTest {
 
     @Test
     void 회원가입하면_로그인_화면으로_리다이렉트되고_비밀번호는_해시로_저장된다() throws Exception {
-        mockMvc.perform(post("/signup")
+        mockMvc.perform(withRequiredConsents(post("/signup")
                         .with(csrf())
                         .param("username", "seller1")
                         .param("password", "password123")
                         .param("businessName", "누비상점")
-                        .param("email", "seller1@example.com"))
+                        .param("email", "seller1@example.com")))
                 .andExpect(redirectedUrl("/login?registered"));
 
         Member member = memberRepository.findByUsername("seller1").orElseThrow();
@@ -72,12 +73,12 @@ class MemberAuthTest {
     void 이미_존재하는_아이디로_가입하면_거부되고_계정이_중복_생성되지_않는다() throws Exception {
         signUp("seller2", "password123", "가게1");
 
-        mockMvc.perform(post("/signup")
+        mockMvc.perform(withRequiredConsents(post("/signup")
                         .with(csrf())
                         .param("username", "seller2")
                         .param("password", "password456")
                         .param("businessName", "가게2")
-                        .param("email", "seller2-dup@example.com"))
+                        .param("email", "seller2-dup@example.com")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("이미 사용 중")));
 

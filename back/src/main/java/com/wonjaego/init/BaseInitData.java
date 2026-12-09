@@ -3,6 +3,7 @@ package com.wonjaego.init;
 import com.wonjaego.channel.SalesChannel;
 import com.wonjaego.channel.SalesChannelForm;
 import com.wonjaego.channel.SalesChannelService;
+import com.wonjaego.legal.ConsentItem;
 import com.wonjaego.member.Member;
 import com.wonjaego.member.MemberRepository;
 import com.wonjaego.member.MemberService;
@@ -47,7 +48,8 @@ public class BaseInitData implements ApplicationRunner {
             return;
         }
 
-        Member member = memberService.signUp("seller", "password123", "원재고 샘플가게", "seller@wonjaego.example");
+        Member member = memberService.signUp("seller", "password123", "원재고 샘플가게", "seller@wonjaego.example",
+                ConsentItem.required());
         Long memberId = member.getId();
 
         SalesChannel smartstore = salesChannelService.create(memberId, channelForm("스마트스토어"));

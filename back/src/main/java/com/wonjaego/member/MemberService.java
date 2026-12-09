@@ -1,6 +1,13 @@
 package com.wonjaego.member;
 
+import com.wonjaego.legal.Consent;
+import com.wonjaego.legal.ConsentItem;
+import com.wonjaego.legal.ConsentRepository;
+import com.wonjaego.legal.MissingRequiredConsentException;
+import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,6 +19,7 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ConsentRepository consentRepository;
 
     // 아이디 찾기 — 이 흐름은 (비밀번호 재설정과 달리) 계정 존재 여부를 감춰야 하는 요건이
     // 없으므로, 일치하는 계정마다 마스킹된 아이디를 그대로 보여준다. 빈 리스트면 "계정 없음".
@@ -22,13 +30,26 @@ public class MemberService {
                 .toList();
     }
 
+    // Member와 약관 동의 기록을 한 트랜잭션에서 저장한다 — 가입이 실패하면(아이디 중복 등)
+    // 동의 기록도 남지 않고, 필수 동의가 빠지면 Member도 만들지 않는다(ADR 0009).
     @Transactional
-    public Member signUp(String username, String rawPassword, String businessName, String email) {
+    public Member signUp(String username, String rawPassword, String businessName, String email,
+                         Set<ConsentItem> agreedItems) {
+        Set<ConsentItem> missing = EnumSet.copyOf(ConsentItem.required());
+        missing.removeAll(agreedItems);
+        if (!missing.isEmpty()) {
+            throw new MissingRequiredConsentException(missing);
+        }
         if (memberRepository.existsByUsername(username)) {
             throw new DuplicateUsernameException(username);
         }
-        Member member = new Member(username, passwordEncoder.encode(rawPassword), businessName, email);
-        return memberRepository.save(member);
+        Member member = memberRepository.save(
+                new Member(username, passwordEncoder.encode(rawPassword), businessName, email));
+        LocalDateTime agreedAt = LocalDateTime.now();
+        for (ConsentItem item : agreedItems) {
+            consentRepository.save(new Consent(member, item, agreedAt));
+        }
+        return member;
     }
 
     @Transactional(readOnly = true)

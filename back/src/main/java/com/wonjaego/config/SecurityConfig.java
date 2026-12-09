@@ -22,6 +22,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/splash", "/signup", "/login",
                                 "/find-username", "/reset-password", "/reset-password/**",
+                                "/terms", "/privacy",
                                 "/manifest.json", "/sw.js", "/icons/**", "/images/**",
                                 "/logo_ver1.png").permitAll()
                         .anyRequest().authenticated())

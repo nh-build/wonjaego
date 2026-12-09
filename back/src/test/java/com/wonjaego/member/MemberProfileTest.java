@@ -1,5 +1,6 @@
 package com.wonjaego.member;
 
+import static com.wonjaego.testsupport.AuthTestSupport.withRequiredConsents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -12,8 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.wonjaego.testsupport.AuthTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
@@ -37,12 +38,12 @@ class MemberProfileTest {
 
     @Test
     void 회원가입_시_입력한_이메일이_저장된다() throws Exception {
-        mockMvc.perform(post("/signup")
+        mockMvc.perform(withRequiredConsents(post("/signup")
                 .with(csrf())
                 .param("username", "profileuser1")
                 .param("password", "password123")
                 .param("businessName", "가게1")
-                .param("email", "seller1@example.com"));
+                .param("email", "seller1@example.com")));
 
         Member member = memberRepository.findByUsername("profileuser1").orElseThrow();
         assertThat(member.getEmail()).isEqualTo("seller1@example.com");

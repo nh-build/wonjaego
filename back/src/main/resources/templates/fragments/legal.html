@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- 법적 문서(/terms, /privacy) 공용 조각. 비로그인으로도 열리는 화면이라 하단 탭·설정 톱니가 있는
+     appTopbar 대신, 뒤로가기만 있는 단순 상단바를 쓴다. 색·글꼴은 layout :: tokens 의 :root 변수만 쓴다. -->
+
+<div th:fragment="topbar(title)" class="legal-topbar">
+    <a href="/" class="legal-back" aria-label="뒤로가기"
+       onclick="if (history.length > 1) { history.back(); return false; }">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+    </a>
+    <div class="legal-topbar-title" th:text="${title}">문서</div>
+    <span></span>
+</div>
+
+<th:block th:fragment="styles">
+<style>
+    html, body { background: var(--bg); color: var(--ink); margin: 0; }
+    body { font-family: 'Pretendard', system-ui, sans-serif; }
+
+    .legal-topbar {
+        position: sticky; top: 0; z-index: 10;
+        display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
+        height: 56px; padding: 0 8px; background: var(--card); border-bottom: 1px solid var(--line);
+    }
+    .legal-back {
+        display: flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; border-radius: 999px; color: var(--ink);
+    }
+    .legal-topbar-title { text-align: center; font-size: 18px; font-weight: 800; }
+
+    /* 폰 너비가 기준 — 넓은 화면에선 읽기 좋은 폭으로 가운데 정렬만 한다. */
+    .legal-page { max-width: 720px; margin: 0 auto; padding: 20px 18px 48px; box-sizing: border-box; }
+    .legal-page h1 { font-size: 1.35rem; font-weight: 800; margin: 4px 0 6px; }
+    .legal-meta { color: var(--sub); font-size: 0.82rem; margin: 0 0 20px; }
+    .legal-meta span + span::before { content: " · "; }
+
+    .legal-section {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        padding: 18px 16px; margin-bottom: 14px;
+    }
+    .legal-section h2 { font-size: 1rem; font-weight: 800; margin: 0 0 10px; }
+    .legal-section p, .legal-section li { font-size: 0.92rem; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    .legal-section p { margin: 0 0 8px; }
+    .legal-section p:last-child { margin-bottom: 0; }
+    .legal-section ul, .legal-section ol { margin: 0 0 8px; padding-left: 1.2em; }
+
+    /* 표 대신 카드로 쌓는다 — 좁은 폰 화면에서 가로 스크롤 없이 읽히게. */
+    .legal-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .legal-card { background: var(--face); border-radius: 14px; padding: 12px 14px; }
+    .legal-card-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 6px; }
+    .legal-card dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 4px 10px; margin: 0; font-size: 0.86rem; line-height: 1.55; }
+    .legal-card dt { color: var(--sub); }
+    .legal-card dd { margin: 0; overflow-wrap: anywhere; }
+
+    .legal-operator {
+        display: grid; grid-template-columns: 6.5em 1fr; gap: 4px 10px; margin: 0;
+        background: var(--face); border-radius: 14px; padding: 12px 14px; font-size: 0.88rem; line-height: 1.55;
+    }
+    .legal-operator dt { color: var(--sub); }
+    .legal-operator dd { margin: 0; overflow-wrap: anywhere; }
+
+    .legal-page a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+    .legal-other { text-align: center; font-size: 0.85rem; color: var(--sub); margin-top: 20px; }
+</style>
+</th:block>
+
+<!-- 문서 버전·시행일. 시행일은 설정값이 비어 있으면 줄 자체를 그리지 않는다. -->
+<p th:fragment="meta" class="legal-meta">
+    <span th:text="'버전 ' + ${documentVersion}">버전 1.0</span>
+    <span th:if="${!#strings.isEmpty(effectiveDate)}" class="legal-effective-date"
+          th:text="'시행일 ' + ${effectiveDate}">시행일</span>
+</p>
+
+<!-- 운영자 정보. 상호·사업자등록번호는 사업자등록 후 설정값만 채우면 나타난다. 전화번호는 의도적으로 두지 않는다. -->
+<dl th:fragment="operator" class="legal-operator">
+    <dt>운영자</dt><dd>장나현 (개인 운영)</dd>
+    <th:block th:if="${!#strings.isEmpty(businessName)}">
+        <dt>상호</dt><dd class="legal-business-name" th:text="${businessName}">상호</dd>
+    </th:block>
+    <th:block th:if="${!#strings.isEmpty(businessRegistrationNumber)}">
+        <dt>사업자등록번호</dt><dd class="legal-business-registration-number" th:text="${businessRegistrationNumber}">번호</dd>
+    </th:block>
+    <dt>문의</dt><dd><a href="mailto:wonjaego.official@gmail.com">wonjaego.official@gmail.com</a></dd>
+</dl>
+
+</html>

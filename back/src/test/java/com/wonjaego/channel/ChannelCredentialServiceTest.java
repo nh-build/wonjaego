@@ -3,6 +3,7 @@ package com.wonjaego.channel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.wonjaego.legal.ConsentItem;
 import com.wonjaego.member.Member;
 import com.wonjaego.member.MemberService;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class ChannelCredentialServiceTest {
     private MemberService memberService;
 
     private Long createMember(String username) {
-        Member member = memberService.signUp(username, "password123", "가게-" + username, null);
+        Member member = memberService.signUp(username, "password123", "가게-" + username, null, ConsentItem.required());
         return member.getId();
     }
 
