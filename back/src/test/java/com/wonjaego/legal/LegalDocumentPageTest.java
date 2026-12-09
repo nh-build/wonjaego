@@ -109,4 +109,14 @@ class LegalDocumentPageTest {
                 .andExpect(content().string(containsString("href=\"/terms\"")))
                 .andExpect(content().string(containsString("href=\"/privacy\"")));
     }
+
+    @Test
+    void 개인정보처리방침에_탈퇴_기록_1년_보관이_적혀_있고_버전이_1_1이다() throws Exception {
+        assertThat(LegalDocuments.PRIVACY_POLICY_VERSION).isEqualTo("1.1");
+        mockMvc.perform(get("/privacy"))
+                .andExpect(content().string(containsString(
+                        "탈퇴 기록(회원 내부 ID, 이용약관·개인정보 동의 시각, 탈퇴 시각): 탈퇴일로부터 1년 보관 후 삭제")))
+                .andExpect(content().string(containsString("이메일·아이디 등 식별 정보는 포함하지 않음")))
+                .andExpect(content().string(containsString("버전 1.1")));
+    }
 }

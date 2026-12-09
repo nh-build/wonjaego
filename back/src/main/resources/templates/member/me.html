@@ -148,6 +148,8 @@
             font-size: 0.95rem;
             cursor: pointer;
             font-family: inherit;
+            text-decoration: none;
+            box-sizing: border-box;
         }
 
         .withdraw-hint {
@@ -195,7 +197,7 @@
             </a>
         </div>
 
-        <button type="button" class="withdraw-button">회원 탈퇴</button>
+        <a href="/me/withdraw" class="withdraw-button">회원 탈퇴</a>
         <p class="withdraw-hint">탈퇴 시 모든 상품·재고 데이터가 삭제돼요.</p>
     </div>
     <div th:replace="~{fragments/layout :: appTabbar('more')}"></div>

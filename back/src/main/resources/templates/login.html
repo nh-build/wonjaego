@@ -12,6 +12,7 @@
                     <p th:if="${param.error}" class="alert alert-error text-sm py-2 mb-3">아이디 또는 비밀번호가 올바르지 않습니다.</p>
                     <p th:if="${param.registered}" class="alert alert-success text-sm py-2 mb-3">가입이 완료됐습니다. 로그인해주세요.</p>
                     <p th:if="${param.logout}" class="alert alert-info text-sm py-2 mb-3">로그아웃되었습니다.</p>
+                    <p th:if="${param.withdrawn}" class="alert alert-info text-sm py-2 mb-3">탈퇴가 완료됐어요.</p>
                     <p th:if="${param.reset}" class="alert alert-success text-sm py-2 mb-3">비밀번호가 변경됐습니다. 새 비밀번호로 로그인해주세요.</p>
 
                     <form th:action="@{/login}" method="post" class="flex flex-col gap-4">

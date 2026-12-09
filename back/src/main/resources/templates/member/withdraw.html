@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원 탈퇴')}"></head>
+<body class="app-shell">
+    <div th:replace="~{fragments/layout :: appTopbar('회원 탈퇴', true, false)}"></div>
+
+    <main class="app-content">
+        <style>
+            html, body { background: var(--color-bg); }
+
+            .page { max-width: 480px; margin: 0 auto; padding: 24px 20px 40px; }
+
+            .warn-card {
+                background: var(--color-warn-bg); border-radius: 16px; padding: 16px 18px; color: var(--color-text);
+            }
+            .warn-title { font-weight: 800; font-size: 1rem; margin: 0 0 8px; color: var(--color-warn-text); }
+            .warn-card p { margin: 0 0 8px; font-size: 0.88rem; line-height: 1.6; }
+            .warn-card ul { margin: 0; padding-left: 1.2em; font-size: 0.88rem; line-height: 1.7; }
+
+            .field-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--color-text); margin: 24px 0 6px; }
+            .field-input {
+                width: 100%; box-sizing: border-box; border: 1px solid var(--color-card-border); border-radius: 12px;
+                padding: 12px 14px; font-family: inherit; font-size: 0.95rem; color: var(--color-text); background: var(--color-card);
+            }
+            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--color-warn-text); }
+
+            .confirm-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; font-size: 0.9rem; line-height: 1.5; cursor: pointer; }
+            .confirm-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--color-warn-text); }
+
+            .actions { display: flex; gap: 10px; margin-top: 28px; }
+            .cancel-button, .withdraw-submit {
+                flex: 1; display: block; text-align: center; box-sizing: border-box; border-radius: 14px; padding: 15px;
+                font-weight: 700; font-size: 0.95rem; font-family: inherit; cursor: pointer; text-decoration: none;
+            }
+            .cancel-button { background: var(--color-button-bg); color: var(--color-button-text); border: none; }
+            .withdraw-submit { background: none; color: var(--color-warn-text); border: 1px solid var(--color-warn-text); }
+        </style>
+
+        <div class="page">
+            <div class="warn-card">
+                <p class="warn-title">탈퇴하면 되돌릴 수 없어요</p>
+                <p>탈퇴하는 즉시 아래 데이터가 모두 삭제되고, 복구할 수 없어요.</p>
+                <ul>
+                    <li>계정 정보(아이디, 비밀번호, 상호명, 이메일)</li>
+                    <li>상품·옵션·재고와 입출고 기록</li>
+                    <li>상품 사진</li>
+                    <li>주문 채널 태그와 판매 채널 연동(API 키)</li>
+                </ul>
+            </div>
+
+            <form th:action="@{/me/withdraw}" th:object="${form}" method="post">
+                <label class="field-label" for="currentPassword">현재 비밀번호</label>
+                <input id="currentPassword" type="password" th:field="*{currentPassword}" class="field-input"
+                       autocomplete="current-password">
+                <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
+
+                <label class="confirm-row">
+                    <input type="checkbox" th:field="*{confirmed}">
+                    <span>모든 데이터가 삭제되며 되돌릴 수 없음을 확인했어요</span>
+                </label>
+                <span class="field-error" th:if="${#fields.hasErrors('confirmed')}" th:errors="*{confirmed}"></span>
+
+                <div class="actions">
+                    <a href="/me" class="cancel-button">취소</a>
+                    <button type="submit" class="withdraw-submit">탈퇴하기</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <div th:replace="~{fragments/layout :: appTabbar('more')}"></div>
+</body>
+</html>

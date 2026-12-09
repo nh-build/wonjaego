@@ -79,6 +79,7 @@ class SignupConsentTest {
     })
     void 필수_동의가_하나라도_빠지면_가입이_거부되고_입력값은_유지된다(String missingField, String expectedError)
             throws Exception {
+        long consentsBefore = consentRepository.count();
         MockHttpServletRequestBuilder request = signupWithoutConsents("consent2");
         for (String field : new String[] {"agreeTermsOfService", "agreePrivacyCollection", "agreeAgeOver14"}) {
             if (!field.equals(missingField)) {
@@ -94,7 +95,7 @@ class SignupConsentTest {
                 .andExpect(content().string(containsString("value=\"consent2@example.com\"")));
 
         assertThat(memberRepository.findByUsername("consent2")).isEmpty();
-        assertThat(consentRepository.count()).isZero();
+        assertThat(consentRepository.count()).isEqualTo(consentsBefore);
     }
 
     @Test

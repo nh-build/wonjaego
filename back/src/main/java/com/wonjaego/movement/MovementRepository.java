@@ -3,6 +3,7 @@ package com.wonjaego.movement;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -39,4 +40,10 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     boolean existsByVariant_Id(Long variantId);
 
     boolean existsBySalesChannelId(Long salesChannelId);
+
+    // 회원 탈퇴 전용 일괄 삭제(ADR 0010) — 단건 delete의 "참조가 있으면 거부" 규칙 없이 그 회원 소유분을 모두 지운다.
+    @Modifying
+    @Query("DELETE FROM Movement m WHERE m.variant.id IN "
+            + "(SELECT v.id FROM ProductVariant v WHERE v.member.id = :memberId)")
+    void bulkDeleteByMemberId(@Param("memberId") Long memberId);
 }
