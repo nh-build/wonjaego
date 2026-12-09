@@ -19,7 +19,9 @@ public final class AuthTestSupport {
                 .with(csrf())
                 .param("username", username)
                 .param("password", password)
-                .param("businessName", businessName));
+                .param("businessName", businessName)
+                // 이메일은 신규 가입 필수값 — username 기반으로 만들어 테스트끼리 겹치지 않게 한다.
+                .param("email", username + "@example.com"));
 
         MvcResult result = mockMvc.perform(post("/login")
                         .with(csrf())

@@ -36,7 +36,7 @@ class MemberProfileTest {
     private MemberRepository memberRepository;
 
     @Test
-    void 회원가입_시_이메일을_선택으로_입력할_수_있다() throws Exception {
+    void 회원가입_시_입력한_이메일이_저장된다() throws Exception {
         mockMvc.perform(post("/signup")
                 .with(csrf())
                 .param("username", "profileuser1")
@@ -49,15 +49,16 @@ class MemberProfileTest {
     }
 
     @Test
-    void 이메일_없이도_회원가입된다() throws Exception {
+    void 이메일_없이_가입하면_거부된다() throws Exception {
+        // 신규 가입은 이메일 필수(아이디 찾기·비밀번호 재설정이 이 값으로 계정을 찾는다).
         mockMvc.perform(post("/signup")
                 .with(csrf())
                 .param("username", "profileuser2")
                 .param("password", "password123")
-                .param("businessName", "가게2"));
+                .param("businessName", "가게2"))
+                .andExpect(status().isOk());
 
-        Member member = memberRepository.findByUsername("profileuser2").orElseThrow();
-        assertThat(member.getEmail()).isNullOrEmpty();
+        assertThat(memberRepository.findByUsername("profileuser2")).isEmpty();
     }
 
     @Test
