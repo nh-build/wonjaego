@@ -13,13 +13,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 // 앱이 HTTPS 프록시(Codespaces 포트 포워딩, 운영 리버스 프록시) 뒤에 있을 때, 가입 후 리다이렉트가
 // 내부 주소(http://localhost:8080)가 아니라 사용자가 접속한 공개 주소로 나가야 한다.
 // 내부 주소로 나가면 폰 브라우저가 자기 자신의 localhost 로 이동해, 계정은 만들어졌는데 화면은
 // "연결할 수 없음"이 되어 가입이 안 된 것처럼 보인다. RemoteIpValve(forward-headers-strategy=native)는
 // Tomcat 레벨이라 MockMvc 로는 재현되지 않아 실제 포트로 띄워 확인한다.
+// 실제 포트로 띄우는 테스트는 @Transactional 롤백이 없어 가입한 Member가 커밋된다. 다른 테스트와 같은
+// 메모리 DB를 쓰면 그 Member가 남아 "회원이 0명일 때만" 도는 샘플 데이터 테스트(BaseInitDataTest)를
+// 실행 순서에 따라 깨뜨린다 — 이 테스트 전용 DB로 격리한다.
 @ActiveProfiles("test")
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:forwarded-headers-test;DB_CLOSE_DELAY=-1")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class ForwardedHeadersRedirectTest {
 
