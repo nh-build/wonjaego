@@ -100,7 +100,7 @@ class LegalDocumentPageTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/terms\" data-legal-sheet")))
                 .andExpect(content().string(containsString("href=\"/privacy\" data-legal-sheet")))
-                .andExpect(content().string(containsString("<dialog class=\"legal-sheet\"")))
+                .andExpect(content().string(containsString("<dialog class=\"bottom-sheet legal-sheet\"")))
                 .andExpect(content().string(not(containsString("이용약관 · 개인정보"))));
     }
 
@@ -113,13 +113,21 @@ class LegalDocumentPageTest {
     }
 
     @Test
+    void 공용_바텀시트_스크립트는_로그인_없이_받을_수_있다() throws Exception {
+        // 법적 문서 팝업·업그레이드 안내 팝업이 함께 쓰는 공용 모듈. 가입 화면(비로그인)에서도 필요하다.
+        mockMvc.perform(get("/js/bottom-sheet.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("BottomSheet")));
+    }
+
+    @Test
     void 공개_약관_페이지는_팝업_없이_단독_페이지로_열린다() throws Exception {
         for (String path : new String[] {"/privacy", "/terms"}) {
             mockMvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("class=\"legal-topbar\"")))
                     .andExpect(content().string(containsString("class=\"legal-page\"")))
-                    .andExpect(content().string(not(containsString("<dialog class=\"legal-sheet\""))));
+                    .andExpect(content().string(not(containsString("<dialog"))));
         }
     }
 

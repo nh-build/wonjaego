@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- 공용 바텀시트의 스타일과 동작(/js/bottom-sheet.js). 시트를 쓰는 조각(법적 문서 팝업, 업그레이드 안내)이
+     각자 이 assets 를 넣는다 — 한 페이지에 여러 번 들어와도 스크립트는 한 번만 정의된다.
+     마크업 규약: <dialog class="bottom-sheet"> 안에 .bottom-sheet-header(.bottom-sheet-title,
+     .bottom-sheet-close) 와 .bottom-sheet-body. 색·글꼴은 layout :: tokens 의 :root 변수만 쓴다. -->
+<th:block th:fragment="assets">
+<style>
+    html.bottom-sheet-locked { overflow: hidden; }
+
+    dialog.bottom-sheet {
+        position: fixed; inset: auto 0 0 0; margin: 0 auto; padding: 0; border: 0;
+        width: 100%; max-width: 720px; height: 88dvh; max-height: 88dvh;
+        background: var(--bg); color: var(--ink); border-radius: 22px 22px 0 0;
+        box-shadow: 0 -8px 30px rgba(43, 58, 69, 0.18);
+        font-family: 'Pretendard', system-ui, sans-serif;
+    }
+    dialog.bottom-sheet[open] { display: flex; flex-direction: column; animation: bottom-sheet-up 0.22s ease-out; }
+    dialog.bottom-sheet::backdrop { background: rgba(43, 58, 69, 0.45); }
+    @keyframes bottom-sheet-up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+    .bottom-sheet-header {
+        flex-shrink: 0; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
+        height: 56px; padding: 0 8px; background: var(--card); border-bottom: 1px solid var(--line);
+        border-radius: 22px 22px 0 0;
+    }
+    .bottom-sheet-title { grid-column: 2; text-align: center; font-size: 17px; font-weight: 800; }
+    .bottom-sheet-close {
+        grid-column: 3; display: flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
+    }
+    .bottom-sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+</style>
+<script src="/js/bottom-sheet.js" defer></script>
+</th:block>
+
+<!-- 닫기(X) 버튼 — 시트마다 같은 모양. -->
+<button th:fragment="closeButton" type="button" class="bottom-sheet-close" aria-label="닫기">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+</button>
+
+</html>

@@ -35,7 +35,7 @@
 <th:block th:replace="~{fragments/legal :: contentStyles}"></th:block>
 </th:block>
 
-<!-- 문서 본문(.legal-page) 스타일 — 단독 페이지와 약관 팝업(sheet)이 함께 쓴다. html/body 를 건드리지 않아야
+<!-- 문서 본문(.legal-page) 스타일 — 단독 페이지와 법적 문서 팝업(sheet)이 함께 쓴다. html/body 를 건드리지 않아야
      팝업을 띄운 화면(회원가입·더보기)의 배경이 바뀌지 않는다. -->
 <th:block th:fragment="contentStyles">
 <style>
@@ -94,50 +94,22 @@
     <dt>문의</dt><dd><a href="mailto:wonjaego.official@gmail.com">wonjaego.official@gmail.com</a></dd>
 </dl>
 
-<!-- 약관 팝업(바텀시트). 회원가입·더보기처럼 앱 화면 안에서 약관을 볼 때 쓴다 — 페이지를 떠나지 않으므로
-     입력 중이던 폼 값이 그대로 남는다. 여는 링크는 href="/terms" 같은 실제 주소에 data-legal-sheet 를 단다
-     (스크립트가 안 돌면 그냥 단독 페이지로 이동). 동작은 /js/legal-sheet.js. -->
+<!-- 법적 문서 팝업. 회원가입·더보기처럼 앱 화면 안에서 이용약관·개인정보처리방침을 볼 때 쓴다 — 페이지를
+     떠나지 않으므로 입력 중이던 폼 값이 그대로 남는다. 여닫기는 공용 바텀시트(fragments/sheet)가 맡고,
+     /js/legal-sheet.js 는 문서 본문을 가져와 채우기만 한다. 여는 링크는 실제 주소(href="/terms")에
+     data-legal-sheet 를 단다(스크립트가 안 돌면 그냥 단독 페이지로 이동). -->
 <th:block th:fragment="sheet">
 <th:block th:replace="~{fragments/legal :: contentStyles}"></th:block>
+<th:block th:replace="~{fragments/sheet :: assets}"></th:block>
 <style>
-    html.legal-sheet-locked { overflow: hidden; }
-
-    dialog.legal-sheet {
-        position: fixed; inset: auto 0 0 0; margin: 0 auto; padding: 0; border: 0;
-        width: 100%; max-width: 720px; height: 88dvh; max-height: 88dvh;
-        background: var(--bg); color: var(--ink); border-radius: 22px 22px 0 0;
-        box-shadow: 0 -8px 30px rgba(43, 58, 69, 0.18);
-        font-family: 'Pretendard', system-ui, sans-serif;
-    }
-    dialog.legal-sheet[open] { display: flex; flex-direction: column; animation: legal-sheet-up 0.22s ease-out; }
-    dialog.legal-sheet::backdrop { background: rgba(43, 58, 69, 0.45); }
-    @keyframes legal-sheet-up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
-
-    .legal-sheet-header {
-        flex-shrink: 0; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
-        height: 56px; padding: 0 8px; background: var(--card); border-bottom: 1px solid var(--line);
-        border-radius: 22px 22px 0 0;
-    }
-    .legal-sheet-title { text-align: center; font-size: 17px; font-weight: 800; }
-    .legal-sheet-close {
-        grid-column: 3; display: flex; align-items: center; justify-content: center;
-        width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
-    }
-    .legal-sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .legal-sheet-status { padding: 40px 18px; text-align: center; color: var(--sub); font-size: 0.9rem; }
 </style>
-<dialog class="legal-sheet" aria-labelledby="legal-sheet-title">
-    <div class="legal-sheet-header">
-        <div id="legal-sheet-title" class="legal-sheet-title" style="grid-column: 2;">문서</div>
-        <button type="button" class="legal-sheet-close" aria-label="닫기">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </button>
+<dialog class="bottom-sheet legal-sheet" aria-labelledby="legal-sheet-title">
+    <div class="bottom-sheet-header">
+        <div id="legal-sheet-title" class="bottom-sheet-title legal-sheet-title">문서</div>
+        <button th:replace="~{fragments/sheet :: closeButton}"></button>
     </div>
-    <div class="legal-sheet-body"></div>
+    <div class="bottom-sheet-body legal-sheet-body"></div>
 </dialog>
 <script src="/js/legal-sheet.js" defer></script>
 </th:block>

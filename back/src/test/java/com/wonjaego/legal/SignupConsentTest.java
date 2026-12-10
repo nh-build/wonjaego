@@ -4,6 +4,7 @@ import static com.wonjaego.testsupport.AuthTestSupport.withRequiredConsents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -123,7 +124,8 @@ class SignupConsentTest {
                 .andExpect(content().string(containsString("href=\"/terms\" data-legal-sheet")))
                 .andExpect(content().string(containsString("href=\"/privacy\" data-legal-sheet")))
                 .andExpect(content().string(not(containsString("target=\"_blank\""))))
-                .andExpect(content().string(containsString("<dialog class=\"legal-sheet\"")))
-                .andExpect(content().string(containsString("src=\"/js/legal-sheet.js\"")));
+                .andExpect(content().string(containsString("<dialog class=\"bottom-sheet legal-sheet\"")))
+                .andExpect(content().string(stringContainsInOrder(
+                        "src=\"/js/bottom-sheet.js\"", "src=\"/js/legal-sheet.js\"")));
     }
 }
