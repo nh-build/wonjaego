@@ -47,6 +47,11 @@
             .menu-label { flex: 1; font-size: 0.95rem; }
             .menu-chevron { width: 16px; height: 16px; color: var(--color-text-muted); flex-shrink: 0; }
 
+            .plan-chip {
+                flex-shrink: 0; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; color: var(--color-text);
+                background: var(--color-tile); border-radius: 999px; padding: 3px 10px;
+            }
+
             .menu-badge {
                 flex-shrink: 0; font-size: 0.72rem; font-weight: 700; color: var(--color-text-muted);
                 background: var(--color-tile); border-radius: 999px; padding: 3px 9px;
@@ -73,6 +78,16 @@
                 </a>
                 <a href="/channels" class="menu-row">
                     <span class="menu-label">판매채널 연동</span>
+                    <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 6 15 12 9 18"></polyline>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="menu-list">
+                <a href="/plan" class="menu-row">
+                    <span class="menu-label">내 요금제</span>
+                    <span class="plan-chip" th:text="${plan.name()}">FREE</span>
                     <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 6 15 12 9 18"></polyline>
                     </svg>

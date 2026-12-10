@@ -1,0 +1,23 @@
+package com.wonjaego.plan;
+
+import com.wonjaego.member.MemberPrincipal;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+@RequiredArgsConstructor
+public class PlanController {
+
+    private final AiUsageService aiUsageService;
+
+    // 내 요금제: 요금제, AI 기능별 이번 달 사용량/월 한도, PRO 혜택, 문의하기.
+    @GetMapping("/plan")
+    public String myPlan(@AuthenticationPrincipal MemberPrincipal principal, Model model) {
+        model.addAttribute("usage", aiUsageService.monthlyUsage(principal.getMemberId()));
+        model.addAttribute("username", principal.getUsername());
+        return "plan/index";
+    }
+}

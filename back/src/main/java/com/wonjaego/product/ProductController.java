@@ -174,13 +174,14 @@ public class ProductController {
     }
 
     // No ownership check needed here (unlike every other endpoint in this controller) —
-    // this runs before any Product exists. Login alone is already enforced by SecurityConfig's
-    // anyRequest().authenticated(), so no @AuthenticationPrincipal parameter is needed.
+    // this runs before any Product exists. The principal is only needed to count the
+    // Member's AI 사용량.
     @PostMapping("/products/name-suggestions")
     @ResponseBody
-    public List<String> suggestNames(@RequestParam(value = "photo", required = false) MultipartFile photo,
+    public List<String> suggestNames(@AuthenticationPrincipal MemberPrincipal principal,
+                                      @RequestParam(value = "photo", required = false) MultipartFile photo,
                                       @RequestParam(value = "category", required = false) String category) {
-        return nameSuggestionService.suggest(photo, category);
+        return nameSuggestionService.suggest(principal.getMemberId(), photo, category);
     }
 
     // Backs the 입고하기/출고하기 screens' product-name search dropdown.

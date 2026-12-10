@@ -1,6 +1,8 @@
 package com.wonjaego.product;
 
 import com.wonjaego.ai.NameSuggestionClient;
+import com.wonjaego.plan.AiFeature;
+import com.wonjaego.plan.AiUsageService;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -21,8 +23,10 @@ public class NameSuggestionService {
     private static final long MAX_PHOTO_SIZE_BYTES = 3L * 1024 * 1024;
 
     private final NameSuggestionClient nameSuggestionClient;
+    private final AiUsageService aiUsageService;
 
-    public List<String> suggest(MultipartFile photo, String category) {
+    // 입력 검증은 AI 사용 관문보다 먼저 한다 — 잘못된 요청은 AI 사용량을 건드리지 않는다.
+    public List<String> suggest(Long memberId, MultipartFile photo, String category) {
         if (photo == null || photo.isEmpty()) {
             throw new InvalidNameSuggestionRequestException("상품 사진을 먼저 선택해주세요.");
         }
@@ -34,12 +38,16 @@ public class NameSuggestionService {
             throw new InvalidNameSuggestionRequestException("사진 파일이 너무 큽니다.");
         }
 
-        byte[] photoBytes;
+        byte[] photoBytes = readBytes(photo);
+        return aiUsageService.use(memberId, AiFeature.NAME_SUGGESTION,
+                () -> nameSuggestionClient.suggest(photoBytes, contentType, category));
+    }
+
+    private static byte[] readBytes(MultipartFile photo) {
         try {
-            photoBytes = photo.getBytes();
+            return photo.getBytes();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return nameSuggestionClient.suggest(photoBytes, contentType, category);
     }
 }

@@ -1,0 +1,14 @@
+package com.wonjaego.plan;
+
+import java.util.List;
+
+/** 적용 요금제와 AI 기능별 이번 달 사용량. limit 이 null 이면 무제한. */
+public record MonthlyUsage(Plan plan, List<FeatureUsage> features) {
+
+    public record FeatureUsage(AiFeature feature, int used, Integer limit) {
+
+        public boolean unlimited() {
+            return limit == null;
+        }
+    }
+}
