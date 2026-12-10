@@ -23,7 +23,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/splash", "/signup", "/login",
                                 "/find-username", "/reset-password", "/reset-password/**",
                                 "/terms", "/privacy",
-                                "/manifest.json", "/sw.js", "/icons/**", "/images/**",
+                                "/manifest.json", "/sw.js", "/js/legal-sheet.js", "/icons/**", "/images/**",
                                 "/logo_ver1.png").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form

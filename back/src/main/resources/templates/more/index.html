@@ -88,13 +88,13 @@
                     <span class="menu-label">공지사항</span>
                     <span class="menu-badge">준비중</span>
                 </button>
-                <a href="/terms" class="menu-row">
+                <a href="/terms" data-legal-sheet class="menu-row">
                     <span class="menu-label">이용약관</span>
                     <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 6 15 12 9 18"></polyline>
                     </svg>
                 </a>
-                <a href="/privacy" class="menu-row">
+                <a href="/privacy" data-legal-sheet class="menu-row">
                     <span class="menu-label">개인정보처리방침</span>
                     <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 6 15 12 9 18"></polyline>
@@ -112,5 +112,6 @@
         </div>
     </main>
     <div th:replace="~{fragments/layout :: appTabbar('more')}"></div>
+    <th:block th:replace="~{fragments/legal :: sheet}"></th:block>
 </body>
 </html>

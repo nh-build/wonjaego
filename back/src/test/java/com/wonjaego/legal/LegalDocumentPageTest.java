@@ -98,9 +98,29 @@ class LegalDocumentPageTest {
 
         mockMvc.perform(get("/more").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("href=\"/terms\"")))
-                .andExpect(content().string(containsString("href=\"/privacy\"")))
+                .andExpect(content().string(containsString("href=\"/terms\" data-legal-sheet")))
+                .andExpect(content().string(containsString("href=\"/privacy\" data-legal-sheet")))
+                .andExpect(content().string(containsString("<dialog class=\"legal-sheet\"")))
                 .andExpect(content().string(not(containsString("이용약관 · 개인정보"))));
+    }
+
+    @Test
+    void 약관_팝업_스크립트는_로그인_없이_받을_수_있다() throws Exception {
+        // 가입 화면은 비로그인 상태에서 팝업을 띄우므로 스크립트도 공개여야 한다.
+        mockMvc.perform(get("/js/legal-sheet.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-legal-sheet")));
+    }
+
+    @Test
+    void 공개_약관_페이지는_팝업_없이_단독_페이지로_열린다() throws Exception {
+        for (String path : new String[] {"/privacy", "/terms"}) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("class=\"legal-topbar\"")))
+                    .andExpect(content().string(containsString("class=\"legal-page\"")))
+                    .andExpect(content().string(not(containsString("<dialog class=\"legal-sheet\""))));
+        }
     }
 
     @Test

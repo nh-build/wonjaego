@@ -50,7 +50,7 @@
                                 <input type="checkbox" th:field="*{agreeTermsOfService}" class="checkbox checkbox-sm consent-item">
                                 <span><span class="consent-required">(필수)</span> 이용약관 동의</span>
                             </label>
-                            <a href="/terms" target="_blank" rel="noopener" class="consent-view">보기</a>
+                            <a href="/terms" data-legal-sheet class="consent-view">보기</a>
                         </div>
                         <span class="text-error text-sm" th:if="${#fields.hasErrors('agreeTermsOfService')}" th:errors="*{agreeTermsOfService}"></span>
                         <div class="consent-row">
@@ -58,7 +58,7 @@
                                 <input type="checkbox" th:field="*{agreePrivacyCollection}" class="checkbox checkbox-sm consent-item">
                                 <span><span class="consent-required">(필수)</span> 개인정보 수집·이용 동의</span>
                             </label>
-                            <a href="/privacy" target="_blank" rel="noopener" class="consent-view">보기</a>
+                            <a href="/privacy" data-legal-sheet class="consent-view">보기</a>
                         </div>
                         <span class="text-error text-sm" th:if="${#fields.hasErrors('agreePrivacyCollection')}" th:errors="*{agreePrivacyCollection}"></span>
                         <div class="consent-row">
@@ -78,6 +78,8 @@
             </div>
         </div>
     </main>
+
+    <th:block th:replace="~{fragments/legal :: sheet}"></th:block>
 
     <style>
         .consent-box {

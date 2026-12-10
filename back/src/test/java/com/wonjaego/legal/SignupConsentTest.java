@@ -3,6 +3,7 @@ package com.wonjaego.legal;
 import static com.wonjaego.testsupport.AuthTestSupport.withRequiredConsents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -111,13 +112,18 @@ class SignupConsentTest {
     }
 
     @Test
-    void 가입_화면에_필수_동의_항목과_문서_보기_링크가_새_탭으로_있다() throws Exception {
+    void 가입_화면에_필수_동의_항목과_문서_보기_팝업_링크가_있다() throws Exception {
+        // 문서 보기는 새 탭이 아니라 가입 화면 위 팝업으로 연다 — 새 탭에서 뒤로가면 가입 화면을 벗어나
+        // 입력값이 사라지던 버그의 재발 방지. href 는 스크립트가 없을 때를 위해 실제 주소로 남긴다.
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/signup"))
                 .andExpect(content().string(containsString("전체 동의")))
                 .andExpect(content().string(containsString("name=\"agreeTermsOfService\"")))
                 .andExpect(content().string(containsString("name=\"agreePrivacyCollection\"")))
                 .andExpect(content().string(containsString("name=\"agreeAgeOver14\"")))
-                .andExpect(content().string(containsString("href=\"/terms\" target=\"_blank\"")))
-                .andExpect(content().string(containsString("href=\"/privacy\" target=\"_blank\"")));
+                .andExpect(content().string(containsString("href=\"/terms\" data-legal-sheet")))
+                .andExpect(content().string(containsString("href=\"/privacy\" data-legal-sheet")))
+                .andExpect(content().string(not(containsString("target=\"_blank\""))))
+                .andExpect(content().string(containsString("<dialog class=\"legal-sheet\"")))
+                .andExpect(content().string(containsString("src=\"/js/legal-sheet.js\"")));
     }
 }
