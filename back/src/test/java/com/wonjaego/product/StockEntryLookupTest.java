@@ -8,13 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wonjaego.testsupport.AuthTestSupport;
+import com.wonjaego.testsupport.TestImages;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,7 +54,7 @@ class StockEntryLookupTest {
 
     private Long createProductWithPhoto(MockHttpSession session, String name) throws Exception {
         mockMvc.perform(multipart("/products")
-                        .file(new MockMultipartFile("photo", "product.jpg", "image/jpeg", "fake-jpeg-bytes".getBytes()))
+                        .file(TestImages.smallJpegPhoto("product.jpg"))
                         .session(session).with(csrf())
                         .param("name", name)
                         .param("price", "1000"))
@@ -135,7 +135,7 @@ class StockEntryLookupTest {
 
         mockMvc.perform(get("/products/search").param("q", "사진있는검색상품").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].imageUrl").value("/products/" + productId + "/photo"));
+                .andExpect(jsonPath("$[0].imageUrl").value("/products/" + productId + "/photo/thumbnail"));
     }
 
     @Test
@@ -145,7 +145,7 @@ class StockEntryLookupTest {
 
         mockMvc.perform(get("/products/" + productId + "/stock-entry").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.imageUrl").value("/products/" + productId + "/photo"));
+                .andExpect(jsonPath("$.imageUrl").value("/products/" + productId + "/photo/thumbnail"));
     }
 
     @Test

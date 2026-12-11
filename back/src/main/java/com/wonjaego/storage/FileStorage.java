@@ -1,8 +1,6 @@
 package com.wonjaego.storage;
 
-import java.io.IOException;
 import org.springframework.core.io.Resource;
-import org.springframework.web.multipart.MultipartFile;
 
 // A key-addressed file store. Product photos are the only current caller (see
 // docs/adr/0003-product-photo-storage-abstraction.md) — callers hold only the opaque key
@@ -10,7 +8,8 @@ import org.springframework.web.multipart.MultipartFile;
 // object store) never requires touching a caller.
 public interface FileStorage {
 
-    String store(MultipartFile file) throws IOException;
+    // extension 은 ".jpg" 처럼 점을 포함한다. 발급한 키를 돌려준다.
+    String store(byte[] content, String extension);
 
     Resource load(String key);
 

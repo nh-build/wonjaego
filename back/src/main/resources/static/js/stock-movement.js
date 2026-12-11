@@ -40,8 +40,8 @@ function initStockMovementForm(options) {
     }
 
     // Shared thumbnail builder for both the search-result rows and the "선택된 상품" card —
-    // same imageUrl rule the product list screen uses (Product.resolveImageUrl(): local
-    // photo first, then a channel-hosted image for an imported product, else none at all).
+    // same imageUrl rule the product list screen uses (Product.resolveThumbnailUrl(): local
+    // thumbnail/photo first, then a channel-hosted image for an imported product, else none at all).
     // A present-but-broken URL (deleted file, dead remote link) falls back to the same
     // placeholder via onerror, rather than showing a broken-image icon.
     function placeholderThumbnailMarkup() {

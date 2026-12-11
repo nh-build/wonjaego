@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wonjaego.testsupport.AuthTestSupport;
+import com.wonjaego.testsupport.TestImages;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ class ProductPhotoTest {
     private String baseDirectory;
 
     private MockMultipartFile jpegFile(String filename) {
-        return new MockMultipartFile("photo", filename, "image/jpeg", "fake-jpeg-bytes".getBytes());
+        return TestImages.smallJpegPhoto(filename);
     }
 
     private Long createProductWithPhoto(MockHttpSession session, String name, MockMultipartFile photo) throws Exception {

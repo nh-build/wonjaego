@@ -62,9 +62,10 @@ public class ProductController {
         model.addAttribute("submitLabel", "등록하기");
     }
 
-    private void addEditFormAttributes(Model model, Long productId, boolean hasPhoto, List<ProductEditVariantSeed> variantSeeds) {
+    private void addEditFormAttributes(Model model, Long productId, String photoUrl, List<ProductEditVariantSeed> variantSeeds) {
         model.addAttribute("isEdit", true);
-        model.addAttribute("hasPhoto", hasPhoto);
+        model.addAttribute("hasPhoto", photoUrl != null);
+        model.addAttribute("photoUrl", photoUrl);
         model.addAttribute("productId", productId);
         model.addAttribute("variantSeeds", variantSeeds);
         model.addAttribute("formAction", "/products/" + productId + "/edit");
@@ -165,12 +166,21 @@ public class ProductController {
     @GetMapping("/products/{id}/photo")
     public ResponseEntity<Resource> photo(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id) {
         Product product = productService.getOwned(principal.getMemberId(), id);
-        String photoKey = product.getPhotoKey();
-        if (photoKey == null) {
-            throw new ProductPhotoNotFoundException(id);
+        return servePhotoFile(id, product.getPhotoKey());
+    }
+
+    @GetMapping("/products/{id}/photo/thumbnail")
+    public ResponseEntity<Resource> thumbnail(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id) {
+        Product product = productService.getOwned(principal.getMemberId(), id);
+        return servePhotoFile(id, product.getThumbnailKey());
+    }
+
+    private ResponseEntity<Resource> servePhotoFile(Long productId, String key) {
+        if (key == null) {
+            throw new ProductPhotoNotFoundException(productId);
         }
-        MediaType mediaType = MediaTypeFactory.getMediaType(photoKey).orElse(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok().contentType(mediaType).body(fileStorage.load(photoKey));
+        MediaType mediaType = MediaTypeFactory.getMediaType(key).orElse(MediaType.APPLICATION_OCTET_STREAM);
+        return ResponseEntity.ok().contentType(mediaType).body(fileStorage.load(key));
     }
 
     // No ownership check needed here (unlike every other endpoint in this controller) —
@@ -194,7 +204,7 @@ public class ProductController {
             return List.of();
         }
         return productService.search(principal.getMemberId(), query).stream()
-                .map(product -> new ProductSearchResult(product.getId(), product.getName(), product.resolveImageUrl()))
+                .map(product -> new ProductSearchResult(product.getId(), product.getName(), product.resolveThumbnailUrl()))
                 .toList();
     }
 
@@ -223,7 +233,7 @@ public class ProductController {
         List<StockEntryVariant> entryVariants = variants.stream()
                 .map(v -> new StockEntryVariant(v.getId(), v.getOptionLabel(), v.getSku(), v.getStockQuantity()))
                 .toList();
-        return new ProductStockEntryResponse(product.getId(), product.getName(), product.resolveImageUrl(),
+        return new ProductStockEntryResponse(product.getId(), product.getName(), product.resolveThumbnailUrl(),
                 matchedSku, entryVariants);
     }
 
@@ -232,7 +242,7 @@ public class ProductController {
         Product product = productService.getOwned(principal.getMemberId(), id);
         List<ProductVariant> variants = productVariantService.listForProduct(principal.getMemberId(), id);
         model.addAttribute("form", ProductEditForm.from(product, variants));
-        addEditFormAttributes(model, id, product.getPhotoKey() != null, toEditVariantSeeds(variants));
+        addEditFormAttributes(model, id, product.resolvePhotoUrl(), toEditVariantSeeds(variants));
         return "products/edit";
     }
 
@@ -255,7 +265,7 @@ public class ProductController {
                 bindingResult.reject("invalid", e.getMessage());
             }
         }
-        addEditFormAttributes(model, id, product.getPhotoKey() != null,
+        addEditFormAttributes(model, id, product.resolvePhotoUrl(),
                 toEditVariantSeeds(productVariantService.listForProduct(principal.getMemberId(), id)));
         return "products/edit";
     }

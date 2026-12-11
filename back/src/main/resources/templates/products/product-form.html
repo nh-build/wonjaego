@@ -270,7 +270,7 @@
                     <label class="field-label" for="photo">상품 사진 (선택)</label>
                     <label for="photo" class="photo-picker">
                         <input id="photo" type="file" th:field="*{photo}" accept="image/*" class="hidden-input">
-                        <img id="photo-preview-img" th:src="${hasPhoto} ? @{'/products/' + ${productId} + '/photo'} : null"
+                        <img id="photo-preview-img" th:src="${photoUrl}"
                              th:class="${hasPhoto} ? 'photo-preview' : 'photo-preview hidden'" alt="">
                         <span id="photo-tile-placeholder" th:class="${hasPhoto} ? 'photo-placeholder hidden' : 'photo-placeholder'">
                             <span class="photo-plus">＋</span>

@@ -6,6 +6,7 @@ import com.wonjaego.member.MemberService;
 import com.wonjaego.movement.Movement;
 import com.wonjaego.movement.MovementRepository;
 import com.wonjaego.movement.MovementType;
+import com.wonjaego.product.ProductPhotoProcessor.ProcessedPhoto;
 import com.wonjaego.storage.FileStorage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -33,7 +34,6 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class ProductService {
 
-    private static final Set<String> ALLOWED_PHOTO_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
     private static final long MAX_PHOTO_SIZE_BYTES = 5L * 1024 * 1024;
     private static final String INITIAL_STOCK_MEMO = "상품 등록 시 초기 재고";
     private static final int MAX_COMBINATION_COUNT = 500;
@@ -46,6 +46,7 @@ public class ProductService {
     private final OptionValueRepository optionValueRepository;
     private final ProductVariantRepository productVariantRepository;
     private final FileStorage fileStorage;
+    private final ProductPhotoProcessor photoProcessor;
     private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
@@ -132,7 +133,7 @@ public class ProductService {
     }
 
     private ProductListItem toListItem(Product product, List<ProductVariant> variants, int lowStockThreshold) {
-        String thumbnailUrl = product.resolveImageUrl();
+        String thumbnailUrl = product.resolveThumbnailUrl();
         int totalStock = totalStock(variants);
         long zeroStockCount = variants.stream().filter(v -> v.getStockQuantity() == 0).count();
         long lowNonZeroCount = variants.stream()
@@ -210,14 +211,11 @@ public class ProductService {
 
     @Transactional
     public Product create(Long memberId, ProductCreateForm form) {
-        boolean hasPhoto = hasPhoto(form.getPhoto());
         // Validate everything before writing anything — an invalid photo or a mismatched
         // stock payload must not leave a Product/OptionGroup/OptionValue row behind. (A
         // caller sharing this transaction, e.g. an integration test asserting no row exists
         // after rejection, would otherwise see the not-yet-rolled-back insert.)
-        if (hasPhoto) {
-            validatePhoto(form.getPhoto());
-        }
+        ProcessedPhoto photo = processPhoto(form.getPhoto());
 
         List<ParsedOptionGroup> optionGroups = parseOptionGroups(form.getOptionGroups());
         int expectedCombinationCount = combinationCount(optionGroups.stream().map(g -> g.values().size()).toList());
@@ -266,8 +264,8 @@ public class ProductService {
         // Store the photo last, after every other write in this transaction — file writes
         // aren't transactional, so if anything above this line were to throw and roll back
         // the DB, a photo stored earlier would be orphaned (written but never referenced).
-        if (hasPhoto) {
-            product.updatePhotoKey(storePhoto(form.getPhoto()));
+        if (photo != null) {
+            storePhoto(product, photo);
         }
 
         return product;
@@ -285,10 +283,7 @@ public class ProductService {
     @Transactional
     public Product update(Long memberId, Long productId, ProductEditForm form) {
         Product product = getOwned(memberId, productId);
-        boolean hasPhoto = hasPhoto(form.getPhoto());
-        if (hasPhoto) {
-            validatePhoto(form.getPhoto());
-        }
+        ProcessedPhoto photo = processPhoto(form.getPhoto());
 
         List<ParsedEditGroup> parsedGroups = parseOptionGroupsForEdit(form.getOptionGroups());
         List<ProductVariant> existingVariants = productVariantRepository.findAllByProductIdWithOptions(productId);
@@ -461,12 +456,10 @@ public class ProductService {
 
         // Store the photo last, after every other write — file writes aren't transactional,
         // so an earlier failure must not leave an orphaned (written but unreferenced) photo.
-        if (hasPhoto) {
-            String oldPhotoKey = product.getPhotoKey();
-            product.updatePhotoKey(storePhoto(form.getPhoto()));
-            if (oldPhotoKey != null) {
-                fileStorage.delete(oldPhotoKey);
-            }
+        if (photo != null) {
+            List<String> oldFileKeys = product.photoFileKeys();
+            storePhoto(product, photo);
+            oldFileKeys.forEach(fileStorage::delete);
         }
 
         return product;
@@ -494,36 +487,43 @@ public class ProductService {
         if (movementRepository.existsByVariant_ProductId(productId)) {
             throw new ProductHasMovementsException(product.getName());
         }
-        if (product.getPhotoKey() != null) {
-            fileStorage.delete(product.getPhotoKey());
-        }
+        product.photoFileKeys().forEach(fileStorage::delete);
         productVariantRepository.deleteAllByProductId(productId);
         optionValueRepository.deleteAllByOptionGroup_ProductId(productId);
         optionGroupRepository.deleteAllByProductId(productId);
         productRepository.delete(product);
     }
 
-    private boolean hasPhoto(MultipartFile photo) {
-        return photo != null && !photo.isEmpty();
-    }
-
-    private void validatePhoto(MultipartFile photo) {
+    // 사진이 없으면 null. 형식·크기 검사 뒤 축소본과 썸네일을 미리 만들어 둔다 — 읽을 수 없는 사진은
+    // 아무것도 쓰기 전에 거부된다.
+    private ProcessedPhoto processPhoto(MultipartFile photo) {
+        if (photo == null || photo.isEmpty()) {
+            return null;
+        }
         // Set.of(...) throws NullPointerException on contains(null) — a client that omits
         // the Content-Type header entirely must still be rejected gracefully, not with a 500.
         String contentType = photo.getContentType();
-        if (contentType == null || !ALLOWED_PHOTO_CONTENT_TYPES.contains(contentType)) {
+        if (contentType == null || !ProductPhotoProcessor.ACCEPTED_CONTENT_TYPES.contains(contentType)) {
             throw new InvalidPhotoException("JPEG, PNG, WebP 형식만 업로드할 수 있습니다.");
         }
         if (photo.getSize() > MAX_PHOTO_SIZE_BYTES) {
             throw new InvalidPhotoException("사진 파일은 5MB 이하만 업로드할 수 있습니다.");
         }
-    }
-
-    private String storePhoto(MultipartFile photo) {
         try {
-            return fileStorage.store(photo);
+            return photoProcessor.process(photo.getBytes());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    // 썸네일 저장이 실패하면 먼저 저장한 사진 파일을 지워 고아 파일을 남기지 않는다.
+    private void storePhoto(Product product, ProcessedPhoto photo) {
+        String photoKey = fileStorage.store(photo.photo(), photo.photoExtension());
+        try {
+            product.updatePhoto(photoKey, fileStorage.store(photo.thumbnail(), photo.thumbnailExtension()));
+        } catch (RuntimeException e) {
+            fileStorage.delete(photoKey);
+            throw e;
         }
     }
 

@@ -20,6 +20,7 @@ import com.wonjaego.product.OptionGroupRepository;
 import com.wonjaego.product.ProductRepository;
 import com.wonjaego.product.ProductVariantRepository;
 import com.wonjaego.testsupport.AuthTestSupport;
+import com.wonjaego.testsupport.TestImages;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -32,7 +33,6 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -91,7 +91,7 @@ class MemberWithdrawalTest {
         MockHttpSession session = AuthTestSupport.signUpAndLogin(mockMvc, username, "password123", "가게-" + username);
 
         mockMvc.perform(multipart("/products")
-                        .file(new MockMultipartFile("photo", "p.jpg", "image/jpeg", "jpeg-bytes".getBytes()))
+                        .file(TestImages.smallJpegPhoto("p.jpg"))
                         .session(session).with(csrf())
                         .param("name", "탈퇴상품-" + username)
                         .param("price", "1000")
@@ -128,6 +128,7 @@ class MemberWithdrawalTest {
         Long id = memberId("wd-1");
         Long productId = productRepository.findAllByMemberId(id).get(0).getId();
         String photoKey = productRepository.findAllByMemberId(id).get(0).getPhotoKey();
+        String thumbnailKey = productRepository.findAllByMemberId(id).get(0).getThumbnailKey();
         assertThat(optionGroupRepository.findAllByProductIdOrderById(productId)).isNotEmpty();
         assertThat(Files.exists(Path.of(baseDirectory, photoKey))).isTrue();
         long recordsBefore = withdrawalRecordRepository.count();
@@ -147,6 +148,7 @@ class MemberWithdrawalTest {
         assertThat(passwordResetTokenRepository.findByTokenHash("hash-wd-1")).isEmpty();
         assertThat(consentRepository.findByMemberId(id)).isEmpty();
         assertThat(Files.exists(Path.of(baseDirectory, photoKey))).isFalse();
+        assertThat(Files.exists(Path.of(baseDirectory, thumbnailKey))).isFalse();
 
         assertThat(withdrawalRecordRepository.count()).isEqualTo(recordsBefore + 1);
         WithdrawalRecord record = withdrawalRecordRepository.findByMemberId(id).orElseThrow();

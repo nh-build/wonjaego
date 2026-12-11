@@ -13,6 +13,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,6 +37,9 @@ public class Product extends BaseEntity {
     // Opaque key issued by FileStorage — never a filesystem path, so this stays valid
     // regardless of which FileStorage implementation is in use.
     private String photoKey;
+
+    // 같은 사진의 썸네일(긴 변 300px) 키. 썸네일 기능 이전에 올린 사진은 일회성 작업 전까지 비어 있다.
+    private String thumbnailKey;
 
     // A channel-hosted image URL (e.g. Zigzag's own CDN) — distinct from photoKey, which is
     // only for photos wonjaego itself stores via FileStorage (ADR 0003). Null unless imported.
@@ -73,8 +79,14 @@ public class Product extends BaseEntity {
         this.name = name;
     }
 
-    public void updatePhotoKey(String photoKey) {
+    // 저장소에 있는 이 상품의 사진 파일 키 전부(축소본·썸네일). 사진 교체·상품 삭제·탈퇴 때 함께 지운다.
+    public List<String> photoFileKeys() {
+        return Stream.of(photoKey, thumbnailKey).filter(Objects::nonNull).toList();
+    }
+
+    public void updatePhoto(String photoKey, String thumbnailKey) {
         this.photoKey = photoKey;
+        this.thumbnailKey = thumbnailKey;
     }
 
     public void updateExternalImageUrl(String externalImageUrl) {
@@ -89,12 +101,22 @@ public class Product extends BaseEntity {
         this.category = category;
     }
 
-    // Single source of truth for "what image URL represents this product" — a locally
-    // stored photo takes priority (served via FileStorage behind /products/{id}/photo,
-    // ADR 0003), falling back to a channel-hosted image URL for an imported product with
-    // no local photo. Every screen that shows a product thumbnail (list, 입고/출고 search
-    // and selection) resolves it this same way rather than re-deriving the rule.
-    public String resolveImageUrl() {
-        return photoKey != null ? "/products/" + getId() + "/photo" : externalImageUrl;
+    // 이 상품을 나타내는 이미지 주소의 단일 출처. 저장한 사진이 있으면 그것(FileStorage 뒤, ADR 0003)을,
+    // 없으면 채널에서 가져온 이미지 주소를 쓴다.
+    // 작게 보이는 화면(목록·입출고 검색·대시보드·입출고 기록)은 썸네일 주소를 쓰고, 썸네일이 없으면 사진으로 대신한다.
+    public String resolveThumbnailUrl() {
+        if (photoKey == null) {
+            return externalImageUrl;
+        }
+        return thumbnailKey != null ? photoUrl() + "/thumbnail" : photoUrl();
+    }
+
+    // 크게 보이는 화면(상세·수정 미리보기)용.
+    public String resolvePhotoUrl() {
+        return photoKey != null ? photoUrl() : externalImageUrl;
+    }
+
+    private String photoUrl() {
+        return "/products/" + getId() + "/photo";
     }
 }

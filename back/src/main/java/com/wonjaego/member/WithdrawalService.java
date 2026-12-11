@@ -18,7 +18,6 @@ import com.wonjaego.storage.FileStorage;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -68,8 +67,7 @@ public class WithdrawalService {
                 LocalDateTime.now()));
 
         List<String> photoKeys = productRepository.findAllByMemberId(memberId).stream()
-                .map(Product::getPhotoKey)
-                .filter(Objects::nonNull)
+                .flatMap(product -> product.photoFileKeys().stream())
                 .toList();
 
         // FK 의존 순서: 참조하는 쪽부터 지운다.

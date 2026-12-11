@@ -93,9 +93,9 @@
             <div class="history-rows">
                 <a class="history-row" th:each="movement : ${recentMovements}"
                    th:href="@{'/products/' + ${movement.variant.product.id}}">
-                    <img th:if="${movement.variant.product.resolveImageUrl() != null}"
-                         th:src="${movement.variant.product.resolveImageUrl()}" class="history-thumb" alt="">
-                    <div th:if="${movement.variant.product.resolveImageUrl() == null}" class="history-thumb">
+                    <img th:if="${movement.variant.product.resolveThumbnailUrl() != null}"
+                         th:src="${movement.variant.product.resolveThumbnailUrl()}" class="history-thumb" alt="">
+                    <div th:if="${movement.variant.product.resolveThumbnailUrl() == null}" class="history-thumb">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="18" height="18" rx="3"></rect>
                             <circle cx="9" cy="9" r="1.5" fill="currentColor" stroke="none"></circle>
