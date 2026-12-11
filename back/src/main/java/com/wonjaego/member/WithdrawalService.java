@@ -7,6 +7,8 @@ import com.wonjaego.legal.ConsentItem;
 import com.wonjaego.legal.ConsentRepository;
 import com.wonjaego.movement.MovementRepository;
 import com.wonjaego.plan.AiUsageRepository;
+import com.wonjaego.plan.PlanChangeRepository;
+import com.wonjaego.plan.SubscriptionRepository;
 import com.wonjaego.product.OptionGroupRepository;
 import com.wonjaego.product.OptionValueRepository;
 import com.wonjaego.product.Product;
@@ -48,6 +50,8 @@ public class WithdrawalService {
     private final ChannelCredentialRepository channelCredentialRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final AiUsageRepository aiUsageRepository;
+    private final SubscriptionRepository subscriptionRepository;
+    private final PlanChangeRepository planChangeRepository;
     private final FileStorage fileStorage;
 
     @Transactional
@@ -80,6 +84,8 @@ public class WithdrawalService {
         passwordResetTokenRepository.bulkDeleteByMemberId(memberId);
         consentRepository.bulkDeleteByMemberId(memberId);
         aiUsageRepository.bulkDeleteByMemberId(memberId);
+        subscriptionRepository.bulkDeleteByMemberId(memberId);
+        planChangeRepository.bulkDeleteByMemberId(memberId);
         memberRepository.bulkDeleteById(memberId);
 
         deletePhotosAfterCommit(photoKeys);

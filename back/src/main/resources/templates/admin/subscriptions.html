@@ -24,6 +24,29 @@
                 flex-shrink: 0; font-weight: 700; font-size: 0.95rem; padding: 0 18px; border: 0; border-radius: 999px;
                 background: var(--color-button-bg); color: var(--color-button-text); cursor: pointer;
             }
+            .flash-message {
+                margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 700;
+                background: var(--color-ok-bg); color: var(--color-ok-text);
+            }
+            .form-error { margin: 8px 2px 0; font-size: 0.85rem; font-weight: 700; color: var(--color-warn-text); }
+            .action-form + .action-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-card-border); }
+            .action-label { display: block; font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 6px; }
+            .action-row { display: flex; gap: 8px; align-items: center; }
+            .date-input {
+                flex: 1; min-width: 0; font-size: 1rem; padding: 10px 14px; border-radius: 12px;
+                border: 1px solid var(--color-card-border); background: var(--color-card); color: var(--color-text);
+            }
+            .action-hint { margin: 6px 2px 0; font-size: 0.8rem; color: var(--color-text-muted); }
+            .action-button {
+                flex-shrink: 0; font-weight: 700; font-size: 0.92rem; padding: 11px 16px; border: 0; border-radius: 999px;
+                background: var(--color-button-bg); color: var(--color-button-text); cursor: pointer;
+            }
+            .action-button.secondary { width: 100%; background: var(--color-tile); }
+            .history-list { list-style: none; margin: 0; padding: 0; }
+            .history-row { padding: 4px 0; font-size: 0.88rem; line-height: 1.5; }
+            .history-row + .history-row { border-top: 1px solid var(--color-card-border); padding-top: 10px; margin-top: 8px; }
+            .history-change { font-weight: 700; overflow-wrap: anywhere; }
+            .history-meta { color: var(--color-text-muted); font-size: 0.8rem; }
             .not-found { text-align: center; color: var(--color-text-muted); font-size: 0.92rem; }
 
             .info-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
@@ -39,6 +62,8 @@
                        placeholder="아이디" autocomplete="off" autocapitalize="off" spellcheck="false" required>
                 <button class="search-button" type="submit">찾기</button>
             </form>
+
+            <p class="flash-message" th:if="${message}" th:text="${message}">완료</p>
 
             <div class="card" th:if="${notFound}">
                 <p class="not-found">해당 아이디의 회원이 없습니다</p>
@@ -56,13 +81,47 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label">적용 요금제</span>
-                        <th:block th:replace="~{fragments/plan-usage :: badge(${usage.plan()})}"></th:block>
+                        <span class="applied-plan"><th:block th:replace="~{fragments/plan-usage :: badge(${planStatus.applied()})}"></th:block></span>
                     </div>
+                    <div class="info-row">
+                        <span class="info-label">저장된 구독</span>
+                        <span class="info-value"><span class="stored-subscription" th:text="${planStatus.storedLabel()}">FREE</span></span>
+                    </div>
+                </div>
+
+                <h2 class="section-title">요금제 바꾸기</h2>
+                <div class="card">
+                    <form class="action-form" method="post" th:action="@{/admin/subscriptions/pro}">
+                        <input type="hidden" name="username" th:value="${member.username}">
+                        <label class="action-label" for="expiresOn">PRO 켜기 — 만료일</label>
+                        <div class="action-row">
+                            <input class="date-input" type="date" id="expiresOn" name="expiresOn" th:value="${defaultExpiresOn}">
+                            <button class="action-button" type="submit">PRO 켜기</button>
+                        </div>
+                        <p class="form-error" th:if="${grantError}" th:text="${grantError}">만료일 오류</p>
+                        <p class="action-hint">만료일 하루 끝(한국 시간)까지 PRO예요. 비우면 무기한, 이미 PRO면 만료일을 바꿔요.</p>
+                    </form>
+                    <form class="action-form" method="post" th:action="@{/admin/subscriptions/free}">
+                        <input type="hidden" name="username" th:value="${member.username}">
+                        <button class="action-button secondary" type="submit">PRO 끄기 (즉시 FREE)</button>
+                    </form>
                 </div>
 
                 <h2 class="section-title">이번 달 AI 사용량</h2>
                 <div class="card">
                     <th:block th:replace="~{fragments/plan-usage :: rows(${usage})}"></th:block>
+                </div>
+
+                <h2 class="section-title">요금제 변경 이력</h2>
+                <div class="card">
+                    <p class="not-found" th:if="${#lists.isEmpty(history)}">변경 이력이 없습니다</p>
+                    <ul class="history-list" th:unless="${#lists.isEmpty(history)}">
+                        <li class="history-row" th:each="change : ${history}">
+                            <div class="history-change" th:text="${change.fromLabel} + ' → ' + ${change.toLabel}">FREE → PRO</div>
+                            <div class="history-meta"
+                                 th:text="${#temporals.format(change.changedAt, 'yyyy-MM-dd HH:mm')} + ' · ' + ${change.source.label} + ' · ' + ${change.actorUsername}">시각 · 출처 · 처리자</div>
+                        </li>
+                    </ul>
                 </div>
             </th:block>
         </div>
