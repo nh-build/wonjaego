@@ -13,6 +13,24 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findAllByMemberId(Long memberId);
 
+    // 기존 사진 일회성 작업(ProductPhotoBackfillService)이 처리할 대상.
+    @Query("select p.id from Product p where p.photoKey is not null order by p.id")
+    List<Long> findIdsWithStoredPhoto();
+
+    // 사진 키가 아직 expected 값 그대로일 때만 바꾼다(조건부 UPDATE, 바뀐 행 수 0/1). 사진 키 두 컬럼만 쓰므로
+    // 같은 순간 셀러가 고친 이름·가격 등을 덮어쓰지 않고, 셀러가 사진을 바꿨으면 0을 돌려준다.
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update Product p set p.photoKey = :newPhotoKey, p.thumbnailKey = :newThumbnailKey
+            where p.id = :id and p.photoKey = :expectedPhotoKey
+              and ((:expectedThumbnailKey is null and p.thumbnailKey is null) or p.thumbnailKey = :expectedThumbnailKey)
+            """)
+    int replacePhotoKeysIfUnchanged(@Param("id") Long id,
+                                    @Param("expectedPhotoKey") String expectedPhotoKey,
+                                    @Param("expectedThumbnailKey") String expectedThumbnailKey,
+                                    @Param("newPhotoKey") String newPhotoKey,
+                                    @Param("newThumbnailKey") String newThumbnailKey);
+
     Optional<Product> findByIdAndMemberId(Long id, Long memberId);
 
     // Limit applied in the query itself (not after fetching) — a broad query can't load

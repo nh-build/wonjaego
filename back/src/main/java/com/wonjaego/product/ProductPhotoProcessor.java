@@ -50,7 +50,9 @@ public class ProductPhotoProcessor {
         ImageIO.scanForPlugins();
     }
 
-    public record ProcessedPhoto(byte[] photo, String photoExtension, byte[] thumbnail, String thumbnailExtension) {
+    // shrunk: 축소본이 원본보다 작게 다시 만들어졌는가(아니면 photo 는 받은 바이트 그대로).
+    public record ProcessedPhoto(byte[] photo, String photoExtension, boolean shrunk,
+                                 byte[] thumbnail, String thumbnailExtension) {
     }
 
     private record Header(String extension, int longSide) {
@@ -60,12 +62,13 @@ public class ProductPhotoProcessor {
         Header header = readHeader(original);
         BufferedImage upright = decodeUpright(original, Math.min(1.0, (double) MAX_DIMENSION / header.longSide()));
 
-        byte[] photo = header.longSide() > MAX_DIMENSION ? toJpeg(upright, PHOTO_JPEG_QUALITY) : original;
-        String photoExtension = header.longSide() > MAX_DIMENSION ? JPEG_EXTENSION : header.extension();
+        boolean shrunk = header.longSide() > MAX_DIMENSION;
+        byte[] photo = shrunk ? toJpeg(upright, PHOTO_JPEG_QUALITY) : original;
+        String photoExtension = shrunk ? JPEG_EXTENSION : header.extension();
 
         int uprightLongSide = Math.max(upright.getWidth(), upright.getHeight());
         BufferedImage thumbnail = resize(upright, Math.min(1.0, (double) THUMBNAIL_DIMENSION / uprightLongSide));
-        return new ProcessedPhoto(photo, photoExtension, toJpeg(thumbnail, THUMBNAIL_JPEG_QUALITY), JPEG_EXTENSION);
+        return new ProcessedPhoto(photo, photoExtension, shrunk, toJpeg(thumbnail, THUMBNAIL_JPEG_QUALITY), JPEG_EXTENSION);
     }
 
     private Header readHeader(byte[] bytes) {
