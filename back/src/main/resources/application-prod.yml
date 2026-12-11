@@ -31,6 +31,14 @@ wonjaego:
     # 채널 API 키가 약한 기본 키로 암호화되는 사고를 막는다.
     key: ${CHANNEL_ENC_KEY}
   storage:
+    # 상품 사진 저장소: local(서버 디스크, 기본) 또는 s3(비공개 버킷, EC2 인스턴스 IAM 역할로 접근 — 액세스 키 없음).
+    # 전환 절차: docs/ops/product-photo-s3-migration.md
+    type: ${STORAGE_TYPE:local}
+    s3:
+      bucket: ${S3_BUCKET:}
+      # 버킷은 EC2와 같은 리전(개인정보처리방침: 호주 시드니 리전)
+      region: ${S3_REGION:ap-southeast-2}
+      prefix: ${S3_PREFIX:product-photos/}
     local:
       # 컨테이너 로컬 파일시스템에 저장 — docker-compose.yml에서 이 경로를 호스트 볼륨으로
       # 마운트해야 컨테이너 재생성 시에도 업로드된 상품 사진이 유지된다.

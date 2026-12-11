@@ -4,13 +4,15 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
+// 기본 저장소: 서버 디스크 폴더. wonjaego.storage.type=s3 이면 S3FileStorage 를 쓴다.
 @Component
+@ConditionalOnProperty(name = "wonjaego.storage.type", havingValue = "local", matchIfMissing = true)
 public class LocalFileStorage implements FileStorage {
 
     private final Path baseDirectory;
@@ -21,7 +23,7 @@ public class LocalFileStorage implements FileStorage {
 
     @Override
     public String store(byte[] content, String extension) {
-        String key = UUID.randomUUID() + safeExtension(extension);
+        String key = StorageKeys.newKey(extension);
         try {
             Files.createDirectories(baseDirectory);
             Files.write(baseDirectory.resolve(key), content);
@@ -43,14 +45,5 @@ public class LocalFileStorage implements FileStorage {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    // The extension becomes part of a path passed to baseDirectory.resolve(), so anything
-    // containing '/' or extra '.' characters is refused rather than trusted.
-    private String safeExtension(String extension) {
-        if (extension == null || !extension.matches("\\.[A-Za-z0-9]{1,10}")) {
-            throw new IllegalArgumentException("잘못된 확장자: " + extension);
-        }
-        return extension;
     }
 }

@@ -25,6 +25,10 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       CHANNEL_ENC_KEY: ${CHANNEL_ENC_KEY}
       APP_UPLOAD_DIR: /app/data/product-photos
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-ap-southeast-2}
+      S3_PREFIX: ${S3_PREFIX:-product-photos/}
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       APP_BASE_URL: ${APP_BASE_URL}

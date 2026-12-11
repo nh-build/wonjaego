@@ -17,6 +17,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("select p.id from Product p where p.photoKey is not null order by p.id")
     List<Long> findIdsWithStoredPhoto();
 
+    record StoredPhotoKeys(Long productId, String photoKey, String thumbnailKey) {
+    }
+
+    // 저장소 검증 모드용: 저장소에 있어야 하는 키를 가진 모든 상품.
+    @Query("""
+            select new com.wonjaego.product.ProductRepository$StoredPhotoKeys(p.id, p.photoKey, p.thumbnailKey)
+            from Product p where p.photoKey is not null or p.thumbnailKey is not null order by p.id
+            """)
+    List<StoredPhotoKeys> findStoredPhotoKeys();
+
     // 사진 키가 아직 expected 값 그대로일 때만 바꾼다(조건부 UPDATE, 바뀐 행 수 0/1). 사진 키 두 컬럼만 쓰므로
     // 같은 순간 셀러가 고친 이름·가격 등을 덮어쓰지 않고, 셀러가 사진을 바꿨으면 0을 돌려준다.
     @Modifying(flushAutomatically = true, clearAutomatically = true)
