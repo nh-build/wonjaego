@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- 업그레이드 안내 팝업 — AI 기능이 월 한도에 걸려 429(AI_LIMIT_EXCEEDED)를 받았을 때 쓰던 화면 위에 띄운다.
+     페이지를 떠나지 않으므로 입력 중이던 폼 값이 그대로 남는다. 여닫기는 공용 바텀시트(fragments/sheet)가
+     맡고, /js/upgrade-sheet.js 는 응답 본문의 used·limit 을 채워 연다(window.UpgradeSheet.show(body)).
+     featureLabel: 이 화면에서 쓰는 AI 기능 이름(예: AiFeature.NAME_SUGGESTION.label). -->
+<th:block th:fragment="sheet(featureLabel)">
+<th:block th:replace="~{fragments/sheet :: assets}"></th:block>
+<style>
+    dialog.bottom-sheet.upgrade-sheet { height: auto; }
+    .upgrade-sheet-body { padding: 22px 20px 28px; }
+    .upgrade-sheet-heading { margin: 0 2px 14px; font-size: 1.1rem; font-weight: 800; }
+    .upgrade-sheet-usage {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+    }
+    .upgrade-sheet-feature { font-weight: 700; font-size: 0.95rem; }
+    .upgrade-sheet-count { font-weight: 800; font-size: 0.95rem; white-space: nowrap; }
+    .upgrade-sheet-reset { margin: 10px 2px 18px; font-size: 0.85rem; color: var(--sub); }
+    .upgrade-sheet-benefits-title { margin: 0 2px 6px; font-size: 0.92rem; font-weight: 800; }
+    .upgrade-sheet-benefits { margin: 0 0 20px; padding-left: 1.2em; list-style: disc; font-size: 0.9rem; line-height: 1.7; }
+    .upgrade-sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+    .upgrade-sheet-actions a {
+        display: block; text-align: center; font-weight: 700; font-size: 0.95rem; padding: 12px;
+        border-radius: 999px; text-decoration: none; color: var(--ink);
+    }
+    .upgrade-sheet-plan-link { background: var(--btn); }
+    .upgrade-sheet-contact { background: var(--face); }
+</style>
+<dialog class="bottom-sheet upgrade-sheet" aria-labelledby="upgrade-sheet-heading">
+    <div class="bottom-sheet-header">
+        <div class="bottom-sheet-title">한도 안내</div>
+        <button th:replace="~{fragments/sheet :: closeButton}"></button>
+    </div>
+    <div class="bottom-sheet-body upgrade-sheet-body">
+        <h2 id="upgrade-sheet-heading" class="upgrade-sheet-heading">이번 달 AI 사용 한도를 모두 썼어요</h2>
+        <div class="upgrade-sheet-usage">
+            <span class="upgrade-sheet-feature" th:text="${featureLabel}">AI 기능</span>
+            <span class="upgrade-sheet-count">이번 달 <span class="upgrade-sheet-used">0</span>/<span class="upgrade-sheet-limit">0</span>회 사용</span>
+        </div>
+        <p class="upgrade-sheet-reset">사용량은 다음 달 1일 0시(한국 시간)에 새로 세어져요.</p>
+        <p class="upgrade-sheet-benefits-title">PRO 혜택</p>
+        <ul class="upgrade-sheet-benefits">
+            <li>AI 기능을 월 한도 없이 사용</li>
+        </ul>
+        <div class="upgrade-sheet-actions">
+            <a href="/plan" class="upgrade-sheet-plan-link">내 요금제 자세히 보기</a>
+            <a th:replace="~{fragments/upgrade :: contactLink('upgrade-sheet-contact')}"></a>
+        </div>
+    </div>
+</dialog>
+<script src="/js/upgrade-sheet.js" defer></script>
+</th:block>
+
+<!-- PRO 요금제 문의하기(결제 연동 전의 업그레이드 경로). 메일 제목에 로그인한 아이디를 넣는다 —
+     업그레이드 안내 팝업과 내 요금제 화면이 함께 쓴다. -->
+<a th:fragment="contactLink(cssClass)" th:class="${cssClass}"
+   th:href="|mailto:wonjaego.official@gmail.com?subject=${#uris.escapeQueryParam('[원재고] PRO 요금제 문의 (' + #authentication.name + ')')}|">문의하기</a>
+
+</html>

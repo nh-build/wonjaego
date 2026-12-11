@@ -27,6 +27,7 @@
             .usage-row + .usage-row { border-top: 1px solid var(--color-card-border); padding-top: 12px; margin-top: 8px; }
             .usage-label { font-size: 0.92rem; font-weight: 700; }
             .usage-count { font-size: 0.92rem; font-weight: 700; color: var(--color-text); white-space: nowrap; }
+            .usage-exhausted { margin: 6px 0 0; font-size: 0.8rem; font-weight: 700; color: var(--color-warn-text); }
             .hint { margin: 10px 2px 0; font-size: 0.8rem; color: var(--color-text-muted); }
 
             .benefits { margin: 0; padding-left: 1.2em; list-style: disc; font-size: 0.9rem; line-height: 1.7; }
@@ -48,11 +49,14 @@
 
             <h2 class="section-title">이번 달 AI 사용량</h2>
             <div class="card">
-                <div class="usage-row" th:each="item : ${usage.features()}">
-                    <span class="usage-label" th:text="${item.feature().label}">AI 상품명 추천</span>
-                    <span class="usage-count"
-                          th:text="${item.used()} + ' / ' + (${item.unlimited()} ? '무제한' : ${item.limit()})">0 / 무제한</span>
-                </div>
+                <th:block th:each="item : ${usage.features()}">
+                    <div class="usage-row">
+                        <span class="usage-label" th:text="${item.feature().label}">AI 상품명 추천</span>
+                        <span class="usage-count"
+                              th:text="${item.used()} + ' / ' + (${item.unlimited()} ? '무제한' : ${item.limit()})">0 / 무제한</span>
+                    </div>
+                    <p class="usage-exhausted" th:if="${item.exhausted()}">이번 달 한도를 모두 썼어요. 다음 달 1일에 다시 쓸 수 있어요.</p>
+                </th:block>
                 <p class="hint">매월 1일 0시(한국 시간)에 새로 셉니다. 결과를 받지 못한 요청은 세지 않아요.</p>
             </div>
 
@@ -61,8 +65,7 @@
                 <ul class="benefits">
                     <li>AI 기능을 월 한도 없이 사용</li>
                 </ul>
-                <a class="contact-button"
-                   th:href="|mailto:wonjaego.official@gmail.com?subject=${#uris.escapeQueryParam('[원재고] PRO 요금제 문의 (' + username + ')')}|">문의하기</a>
+                <a th:replace="~{fragments/upgrade :: contactLink('contact-button')}"></a>
             </div>
         </div>
     </main>

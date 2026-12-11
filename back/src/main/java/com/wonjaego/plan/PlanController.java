@@ -17,7 +17,6 @@ public class PlanController {
     @GetMapping("/plan")
     public String myPlan(@AuthenticationPrincipal MemberPrincipal principal, Model model) {
         model.addAttribute("usage", aiUsageService.monthlyUsage(principal.getMemberId()));
-        model.addAttribute("username", principal.getUsername());
         return "plan/index";
     }
 }

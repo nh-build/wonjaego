@@ -1211,6 +1211,9 @@
                 });
             })();
         </script>
+        <th:block th:with="featureLabel=${T(com.wonjaego.plan.AiFeature).NAME_SUGGESTION.label}">
+            <th:block th:replace="~{fragments/upgrade :: sheet(${featureLabel})}"></th:block>
+        </th:block>
         <script th:inline="none">
             // 실제 Gemini 호출 — 사진이 선택된 상태에서만 활성화되고, 클릭했을 때만(자동 호출
             // 없이) 사진을 리사이즈/압축한 뒤 서버로 보낸다.
@@ -1230,6 +1233,7 @@
                 var LOADING_LABEL = 'AI가 분석 중...';
                 var MAX_DIMENSION = 1024;
                 var JPEG_QUALITY = 0.8;
+                var LIMIT_EXCEEDED = {};
 
                 function currentCategory() {
                     if (!categorySelect) {
@@ -1346,11 +1350,23 @@
                             body: formData
                         });
                     }).then(function (response) {
+                        if (response.status === 429) {
+                            // 이번 달 AI 사용 한도 초과 — 폼 위에 업그레이드 안내 팝업만 띄운다(입력값 유지).
+                            return response.json().then(function (body) {
+                                if (!window.UpgradeSheet || !window.UpgradeSheet.show(body)) {
+                                    showError('이번 달 AI 사용 한도를 모두 썼어요. 내 요금제에서 확인해주세요.');
+                                }
+                                return LIMIT_EXCEEDED;
+                            });
+                        }
                         if (!response.ok) {
                             throw new Error('request failed');
                         }
                         return response.json();
                     }).then(function (names) {
+                        if (names === LIMIT_EXCEEDED) {
+                            return;
+                        }
                         if (!names || names.length === 0) {
                             showError('AI 추천에 실패했어요. 잠시 후 다시 시도하거나 직접 입력해주세요.');
                         } else {

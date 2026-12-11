@@ -10,5 +10,10 @@ public record MonthlyUsage(Plan plan, List<FeatureUsage> features) {
         public boolean unlimited() {
             return limit == null;
         }
+
+        /** 한도가 있고 이번 달 사용량이 한도에 이르렀다 — 더 쓰면 한도 초과로 막힌다. */
+        public boolean exhausted() {
+            return limit != null && used >= limit;
+        }
     }
 }

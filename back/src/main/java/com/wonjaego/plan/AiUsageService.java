@@ -16,8 +16,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * AI 사용 관문 — AI 기능은 이곳을 거쳐 호출한다. 호출이 성공했을 때만 이번 달(한국 시간) 사용량을 1 늘리고,
- * 실패(예외)하면 아무것도 세지 않는다. 월 한도로 막는 일은 다음 단계에서 이 관문에 더한다.
+ * AI 사용 관문 — AI 기능은 이곳을 거쳐 호출한다.
+ * 1) 이번 달(한국 시간) 사용량이 적용 요금제의 월 한도에 이르렀으면 AI를 부르지 않고 AiLimitExceededException.
+ * 2) AI를 호출한다. 3) 성공했을 때만 사용량을 1 늘린다 — 실패(예외)하면 아무것도 세지 않는다.
+ *
+ * 동시성(스펙 결정): 확인과 증가 사이에 수 초짜리 AI 호출이 끼어 있어, 같은 Member의 동시 요청은 한도를 1~2회
+ * 넘을 수 있다. 1인 셀러 앱이라 허용하고 확인 단계에서 잠그지 않는다. 증가 자체는 원자적이다.
  *
  * 전제: use() 는 트랜잭션 밖(컨트롤러 → 서비스)에서 부른다. 수 초 걸리는 AI 호출 동안 DB 트랜잭션을 잡지 않고,
  * 사용량 증가는 저장소 메서드가 각자 짧은 트랜잭션으로 한다. AiUsageOutsideTransactionTest 가 이 경로를 지킨다.
@@ -34,6 +38,7 @@ public class AiUsageService {
     private final Clock clock;
 
     public <T> T use(Long memberId, AiFeature feature, Supplier<T> aiCall) {
+        checkLimit(memberId, feature);
         T result = aiCall.get();
         try {
             increment(memberId, feature);
@@ -42,6 +47,20 @@ public class AiUsageService {
             log.error("AI 사용량 기록 실패: memberId={}, feature={}", memberId, feature, e);
         }
         return result;
+    }
+
+    private void checkLimit(Long memberId, AiFeature feature) {
+        Plan plan = planService.currentPlan(memberId);
+        Integer limit = planLimits.limitOf(plan, feature);
+        if (limit == null) {
+            return; // 무제한 — 사용량을 읽을 필요도 없다.
+        }
+        int used = aiUsageRepository.findByMemberIdAndFeatureAndUsageMonth(memberId, feature, currentMonth())
+                .map(AiUsage::getCount)
+                .orElse(0);
+        if (new MonthlyUsage.FeatureUsage(feature, used, limit).exhausted()) {
+            throw new AiLimitExceededException(feature, plan, limit, used);
+        }
     }
 
     /** 내 요금제 화면용: 적용 요금제와 기능별 이번 달 사용량/한도. */

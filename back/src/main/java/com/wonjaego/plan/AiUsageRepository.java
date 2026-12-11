@@ -1,6 +1,7 @@
 package com.wonjaego.plan;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 public interface AiUsageRepository extends JpaRepository<AiUsage, Long> {
 
     List<AiUsage> findByMemberIdAndUsageMonth(Long memberId, String usageMonth);
+
+    Optional<AiUsage> findByMemberIdAndFeatureAndUsageMonth(Long memberId, AiFeature feature, String usageMonth);
 
     // 동시에 늘려도 횟수가 빠지지 않도록 읽고-쓰기 대신 한 문장으로 올린다. 바뀐 행 수(0 이면 행 없음)를 돌려준다.
     // clearAutomatically: 같은 영속성 컨텍스트에 남은 AiUsage 가 낡은 횟수를 돌려주지 않게 비운다 — 그래서

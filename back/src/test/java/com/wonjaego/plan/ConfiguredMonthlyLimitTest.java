@@ -22,31 +22,37 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-// 월 한도는 코드 수정 없이 설정값으로 바꾼다. 이 티켓은 한도를 표시만 하고 막지는 않는다(차단은 다음 티켓).
-// 환경변수 이름(WONJAEGO_PLAN_LIMITS_FREE_NAMESUGGESTION)과 같은 형태의 키로도 읽히는지 함께 본다.
+// 월 한도는 코드 수정 없이 설정값으로 바꾼다. 환경변수 이름(WONJAEGO_PLAN_LIMITS_FREE_NAMESUGGESTION)과
+// 같은 형태의 키로도 읽히는지 함께 본다. 결과를 받지 못한 요청(외부 AI 실패)은 한도를 깎지 않는다.
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = WebEnvironment.MOCK)
 @Import(StubNameSuggestionClientConfig.class)
-@TestPropertySource(properties = "wonjaego.plan.limits.free.namesuggestion=3")
+@TestPropertySource(properties = "wonjaego.plan.limits.free.namesuggestion=2")
 @Transactional
-class ConfiguredLimitDisplayTest {
+class ConfiguredMonthlyLimitTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    private void suggest(MockHttpSession session, String category, int expectedStatus) throws Exception {
+        mockMvc.perform(multipart("/products/name-suggestions")
+                        .file(new MockMultipartFile("photo", "item.jpg", "image/jpeg", new byte[] {1, 2, 3}))
+                        .param("category", category)
+                        .session(session).with(csrf()))
+                .andExpect(status().is(expectedStatus));
+    }
+
     @Test
-    void 설정한_월_한도가_내_요금제에_사용량과_함께_보인다() throws Exception {
+    void 실패한_요청은_한도를_깎지_않고_설정한_한도까지만_쓸_수_있다() throws Exception {
         MockHttpSession session = AuthTestSupport.signUpAndLogin(mockMvc, "limitview1", "password123", "가게");
 
-        for (int i = 0; i < 4; i++) {
-            mockMvc.perform(multipart("/products/name-suggestions")
-                            .file(new MockMultipartFile("photo", "item.jpg", "image/jpeg", new byte[] {1, 2, 3}))
-                            .session(session).with(csrf()))
-                    .andExpect(status().isOk());
-        }
+        suggest(session, "상의", 200);
+        suggest(session, StubNameSuggestionClientConfig.FAILURE_TRIGGER_CATEGORY, 502);
+        suggest(session, "상의", 200);
+        suggest(session, "상의", 429);
 
         mockMvc.perform(get("/plan").session(session))
-                .andExpect(content().string(matchesPattern("(?s).*class=\"usage-count\"[^>]*>\\s*4 / 3\\s*<.*")));
+                .andExpect(content().string(matchesPattern("(?s).*class=\"usage-count\"[^>]*>\\s*2 / 2\\s*<.*")));
     }
 }
