@@ -28,6 +28,12 @@ public class SignupForm {
     @Email
     private String email;
 
+    // 앞뒤 공백만 형식 검사 전에 지운다 — " Nana@X.com " 이 형식 오류가 아니라 같은 이메일로 다뤄지게.
+    // 소문자 변환을 포함한 정규화는 가입 서비스(EmailNormalizer)가 한다. 폼을 다시 보일 때는 입력한 대소문자 그대로다.
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim();
+    }
+
     // 필수 약관 동의 — "전체 동의"는 화면(JS) 편의 기능일 뿐 서버로 오지 않고, 서버는 항목별로만 검증한다.
     @AssertTrue(message = "이용약관에 동의해주세요.")
     private boolean agreeTermsOfService;

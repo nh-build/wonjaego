@@ -95,7 +95,8 @@ ORDER BY accounts DESC;
 SELECT id, username FROM members WHERE email IS NOT NULL AND TRIM(email) = '';
 
 -- 3) 정규화(소문자·공백 제거)가 필요한 행 수: 1)이 0건이어도 이 값이 있으면 정규화 UPDATE를 먼저 실행
-SELECT COUNT(*) AS needs_normalize FROM members WHERE email <> LOWER(TRIM(email));
+SELECT COUNT(*) AS needs_normalize FROM members WHERE BINARY email <> BINARY LOWER(TRIM(email));
+-- (BINARY 비교 필수: 기본 콜레이션은 대소문자를 구분하지 않아 email <> LOWER(email) 은 대소문자만 다른 행을 놓친다)
 ```
 
 - 결과에 아이디·이메일이 나오므로 서버에서만 실행하고 공유 시 가린다.

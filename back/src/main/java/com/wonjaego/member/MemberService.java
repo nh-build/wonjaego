@@ -7,8 +7,10 @@ import com.wonjaego.legal.MissingRequiredConsentException;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,16 +42,39 @@ public class MemberService {
         if (!missing.isEmpty()) {
             throw new MissingRequiredConsentException(missing);
         }
+        String normalizedEmail = EmailNormalizer.normalize(email);
         if (memberRepository.existsByUsername(username)) {
             throw new DuplicateUsernameException(username);
         }
-        Member member = memberRepository.save(
-                new Member(username, passwordEncoder.encode(rawPassword), businessName, email));
+        if (normalizedEmail != null && memberRepository.existsByEmail(normalizedEmail)) {
+            throw new DuplicateEmailException();
+        }
+        Member member = saveNewMember(
+                new Member(username, passwordEncoder.encode(rawPassword), businessName, normalizedEmail));
         LocalDateTime agreedAt = LocalDateTime.now();
         for (ConsentItem item : agreedItems) {
             consentRepository.save(new Consent(member, item, agreedAt));
         }
         return member;
+    }
+
+    // 저장하며 중복 오류로 바꾼다: 위 검사를 통과한 뒤 다른 요청이 같은 아이디·이메일로 먼저 가입했으면(동시 가입) DB unique 제약이 막는다.
+    // 그 위반을 사용자가 보는 같은 중복 오류로 바꾼다. 예외가 나가므로 가입 트랜잭션은 통째로 롤백된다.
+    private Member saveNewMember(Member member) {
+        try {
+            return memberRepository.saveAndFlush(member);
+        } catch (DataIntegrityViolationException e) {
+            String message = String.valueOf(e.getMostSpecificCause().getMessage()).toLowerCase(Locale.ROOT);
+            if (message.contains(Member.EMAIL_UNIQUE_KEY)) {
+                throw new DuplicateEmailException();
+            }
+            // members 의 나머지 unique 는 username 뿐이다(키 이름은 Hibernate 가 지어 MySQL 메시지에 컬럼명이 없다).
+            // 중복 키 위반만 아이디 중복으로 바꾸고, NOT NULL 같은 다른 무결성 오류는 그대로 던진다.
+            if (message.contains("duplicate") || message.contains("unique")) {
+                throw new DuplicateUsernameException(member.getUsername());
+            }
+            throw e;
+        }
     }
 
     @Transactional(readOnly = true)

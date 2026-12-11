@@ -22,7 +22,7 @@ public class SignupController {
     }
 
     @PostMapping("/signup")
-    public String signup(@Valid @ModelAttribute("form") SignupForm form, BindingResult bindingResult) {
+    public String signup(@Valid @ModelAttribute("form") SignupForm form, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             return "signup";
         }
@@ -31,6 +31,10 @@ public class SignupController {
                     form.agreedConsentItems());
         } catch (DuplicateUsernameException e) {
             bindingResult.rejectValue("username", "duplicate", e.getMessage());
+            return "signup";
+        } catch (DuplicateEmailException e) {
+            bindingResult.rejectValue("email", "duplicate", e.getMessage());
+            model.addAttribute("emailDuplicate", true);
             return "signup";
         }
         return "redirect:/login?registered";
