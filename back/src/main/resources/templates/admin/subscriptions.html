@@ -24,6 +24,8 @@
                 flex-shrink: 0; font-weight: 700; font-size: 0.95rem; padding: 0 18px; border: 0; border-radius: 999px;
                 background: var(--color-button-bg); color: var(--color-button-text); cursor: pointer;
             }
+            .applied-plan { display: inline-flex; align-items: center; gap: 6px; }
+            .expired-note { font-size: 0.8rem; font-weight: 700; color: var(--color-warn-text); }
             .flash-message {
                 margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 700;
                 background: var(--color-ok-bg); color: var(--color-ok-text);
@@ -81,7 +83,7 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label">적용 요금제</span>
-                        <span class="applied-plan"><th:block th:replace="~{fragments/plan-usage :: badge(${planStatus.applied()})}"></th:block></span>
+                        <span class="applied-plan"><th:block th:replace="~{fragments/plan-usage :: badge(${planStatus.applied()})}"></th:block><span class="expired-note" th:if="${planStatus.expired()}">만료됨</span></span>
                     </div>
                     <div class="info-row">
                         <span class="info-label">저장된 구독</span>

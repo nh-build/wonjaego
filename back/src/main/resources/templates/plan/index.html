@@ -18,6 +18,9 @@
             .plan-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
             .plan-summary-label { font-size: 0.95rem; font-weight: 700; }
 
+            .plan-period { margin: 10px 2px 0; font-size: 0.88rem; color: var(--color-text-muted); }
+            .plan-expired { margin: 10px 2px 0; font-size: 0.88rem; font-weight: 700; color: var(--color-warn-text); }
+            .contact-hint { margin: 0 2px; font-size: 0.85rem; color: var(--color-text-muted); }
             .hint { margin: 10px 2px 0; font-size: 0.8rem; color: var(--color-text-muted); }
 
             .benefits { margin: 0; padding-left: 1.2em; list-style: disc; font-size: 0.9rem; line-height: 1.7; }
@@ -32,8 +35,11 @@
             <div class="card">
                 <div class="plan-summary">
                     <span class="plan-summary-label">현재 요금제</span>
-                    <th:block th:replace="~{fragments/plan-usage :: badge(${usage.plan()})}"></th:block>
+                    <th:block th:replace="~{fragments/plan-usage :: badge(${planStatus.applied()})}"></th:block>
                 </div>
+                <p class="plan-period" th:if="${planStatus.pro()}" th:text="${planStatus.periodLabel()}">무기한</p>
+                <p class="plan-expired" th:if="${planStatus.expired()}"
+                   th:text="'PRO 기간이 끝났어요(' + ${planStatus.expiresOn()} + ')'">PRO 기간이 끝났어요(2027-01-20)</p>
             </div>
 
             <h2 class="section-title">이번 달 AI 사용량</h2>
@@ -42,13 +48,22 @@
                 <p class="hint">매월 1일 0시(한국 시간)에 새로 셉니다. 결과를 받지 못한 요청은 세지 않아요.</p>
             </div>
 
-            <h2 class="section-title">PRO 혜택</h2>
-            <div class="card">
-                <ul class="benefits">
-                    <li>AI 기능을 월 한도 없이 사용</li>
-                </ul>
-                <a th:replace="~{fragments/upgrade :: contactLink('contact-button')}"></a>
-            </div>
+            <th:block th:unless="${planStatus.pro()}">
+                <h2 class="section-title">PRO 혜택</h2>
+                <div class="card">
+                    <ul class="benefits">
+                        <li>AI 기능을 월 한도 없이 사용</li>
+                    </ul>
+                    <a th:replace="~{fragments/upgrade :: contactLink('contact-button')}"></a>
+                </div>
+            </th:block>
+            <th:block th:if="${planStatus.pro()}">
+                <h2 class="section-title">문의</h2>
+                <div class="card">
+                    <p class="contact-hint">기간 연장이나 요금제 문의는 메일로 보내 주세요.</p>
+                    <a th:replace="~{fragments/upgrade :: contactLink('contact-button')}"></a>
+                </div>
+            </th:block>
         </div>
     </main>
     <div th:replace="~{fragments/layout :: appTabbar('more')}"></div>

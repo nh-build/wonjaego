@@ -4,6 +4,7 @@ import com.wonjaego.member.Member;
 import com.wonjaego.member.MemberPrincipal;
 import com.wonjaego.member.MemberRepository;
 import com.wonjaego.plan.AiUsageService;
+import com.wonjaego.plan.MonthlyUsage;
 import com.wonjaego.plan.PastExpiryDateException;
 import com.wonjaego.plan.PlanService;
 import java.time.Clock;
@@ -80,8 +81,9 @@ public class AdminSubscriptionController {
 
     private void addMemberAttributes(Model model, Member member) {
         model.addAttribute("member", member);
-        model.addAttribute("planStatus", planService.status(member.getId()));
-        model.addAttribute("usage", aiUsageService.monthlyUsage(member.getId()));
+        MonthlyUsage usage = aiUsageService.monthlyUsage(member.getId());
+        model.addAttribute("usage", usage);
+        model.addAttribute("planStatus", usage.planStatus());
         model.addAttribute("history", planService.history(member.getId()));
         model.addAttribute("defaultExpiresOn", LocalDate.now(clock).plusMonths(1));
     }

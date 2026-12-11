@@ -63,10 +63,11 @@ public class AiUsageService {
         }
     }
 
-    /** 내 요금제 화면용: 적용 요금제와 기능별 이번 달 사용량/한도. */
+    /** 내 요금제·관리자 화면용: 요금제 상태와 기능별 이번 달 사용량/한도(한 번 판단한 적용 요금제 기준). */
     @Transactional(readOnly = true)
     public MonthlyUsage monthlyUsage(Long memberId) {
-        Plan plan = planService.currentPlan(memberId);
+        PlanStatus status = planService.status(memberId);
+        Plan plan = status.applied();
         Map<AiFeature, Integer> counts = aiUsageRepository.findByMemberIdAndUsageMonth(memberId, currentMonth())
                 .stream()
                 .collect(Collectors.toMap(AiUsage::getFeature, AiUsage::getCount));
@@ -74,7 +75,7 @@ public class AiUsageService {
                 .map(feature -> new MonthlyUsage.FeatureUsage(feature,
                         counts.getOrDefault(feature, 0), planLimits.limitOf(plan, feature)))
                 .toList();
-        return new MonthlyUsage(plan, features);
+        return new MonthlyUsage(status, features);
     }
 
     // 저장소 메서드가 각자 트랜잭션을 연다(관문은 수 초 걸리는 AI 호출을 트랜잭션 밖에서 기다린다).

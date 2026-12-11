@@ -8,6 +8,19 @@ import java.time.LocalDate;
  */
 public record PlanStatus(Plan applied, Plan stored, LocalDate expiresOn) {
 
+    /** 지금 PRO가 적용되는가. */
+    public boolean pro() {
+        return applied == Plan.PRO;
+    }
+
+    /** 적용 중인 PRO의 기간, 예: "만료일 2027-03-01까지", "무기한". PRO가 아니면 null. */
+    public String periodLabel() {
+        if (!pro()) {
+            return null;
+        }
+        return expiresOn == null ? "무기한" : "만료일 " + expiresOn + "까지";
+    }
+
     /** 저장은 PRO인데 만료일이 지나 FREE로 적용되는 상태. */
     public boolean expired() {
         return stored == Plan.PRO && applied == Plan.FREE;
