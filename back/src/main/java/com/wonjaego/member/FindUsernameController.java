@@ -1,7 +1,6 @@
 package com.wonjaego.member;
 
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,9 +25,8 @@ public class FindUsernameController {
     public String submit(@Valid @ModelAttribute("form") EmailLookupForm form, BindingResult bindingResult,
                           Model model) {
         if (!bindingResult.hasErrors()) {
-            List<String> maskedUsernames = memberService.findMaskedUsernamesByEmail(form.getEmail());
             model.addAttribute("submitted", true);
-            model.addAttribute("maskedUsernames", maskedUsernames);
+            model.addAttribute("maskedUsername", memberService.findMaskedUsernameByEmail(form.getEmail()).orElse(null));
         }
         return "member/find-username";
     }

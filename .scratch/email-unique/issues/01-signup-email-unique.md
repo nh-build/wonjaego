@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 정규화 규칙(앞뒤 공백 제거 + 소문자, 빈 문자열은 NULL)은 함수 하나에 둔다. 가입 저장과 가입 중복 검사가 이것을 쓴다. Gmail 점·`+` 별칭은 다른 이메일로 본다.
 - [x] Member 이메일에 unique 제약을 선언한다(nullable 유지 — NULL 여러 개 허용).

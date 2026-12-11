@@ -9,13 +9,13 @@
                 <p class="login-tagline -mt-2">아이디 찾기</p>
 
                 <div class="w-full" th:if="${submitted}">
-                    <div th:if="${not #lists.isEmpty(maskedUsernames)}" class="alert alert-success text-sm py-2 mb-3">
+                    <div th:if="${maskedUsername != null}" class="alert alert-success text-sm py-2 mb-3">
                         <div>
                             <p>입력하신 이메일로 가입된 아이디입니다.</p>
-                            <p th:each="masked : ${maskedUsernames}" th:text="${masked}" class="font-bold"></p>
+                            <p th:text="${maskedUsername}" class="font-bold"></p>
                         </div>
                     </div>
-                    <p th:if="${#lists.isEmpty(maskedUsernames)}" class="alert alert-error text-sm py-2 mb-3">
+                    <p th:if="${maskedUsername == null}" class="alert alert-error text-sm py-2 mb-3">
                         입력하신 이메일로 가입된 계정을 찾을 수 없습니다.
                     </p>
                 </div>

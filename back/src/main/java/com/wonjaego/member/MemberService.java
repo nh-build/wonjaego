@@ -6,8 +6,8 @@ import com.wonjaego.legal.ConsentRepository;
 import com.wonjaego.legal.MissingRequiredConsentException;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,12 +24,12 @@ public class MemberService {
     private final ConsentRepository consentRepository;
 
     // 아이디 찾기 — 이 흐름은 (비밀번호 재설정과 달리) 계정 존재 여부를 감춰야 하는 요건이
-    // 없으므로, 일치하는 계정마다 마스킹된 아이디를 그대로 보여준다. 빈 리스트면 "계정 없음".
+    // 없으므로, 찾은 계정의 마스킹된 아이디를 그대로 보여준다. 비어 있으면 "계정 없음".
+    // 입력 이메일은 가입 때와 같은 규칙으로 정규화해 찾는다(이메일 하나 = Member 하나).
     @Transactional(readOnly = true)
-    public List<String> findMaskedUsernamesByEmail(String email) {
-        return memberRepository.findByEmail(email).stream()
-                .map(member -> UsernameMasker.mask(member.getUsername()))
-                .toList();
+    public Optional<String> findMaskedUsernameByEmail(String email) {
+        return memberRepository.findByEnteredEmail(email)
+                .map(member -> UsernameMasker.mask(member.getUsername()));
     }
 
     // Member와 약관 동의 기록을 한 트랜잭션에서 저장한다 — 가입이 실패하면(아이디 중복 등)

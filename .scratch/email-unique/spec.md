@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 이메일 하나로 Member 하나만 가입 (이메일 중복 금지)
 
