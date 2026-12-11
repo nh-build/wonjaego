@@ -1136,6 +1136,7 @@
                 });
             })();
         </script>
+        <script th:src="@{/js/image-resize.js}"></script>
         <script th:inline="none">
             (function () {
                 var photoInput = document.getElementById('photo');
@@ -1160,6 +1161,81 @@
                     };
                     reader.readAsDataURL(file);
                 });
+            })();
+        </script>
+        <script th:inline="none">
+            // 저장 전 축소: 긴 변 1600px 을 넘는 사진은 브라우저에서 JPEG 로 줄여 사진 입력의 파일을 바꿔 끼운다.
+            // 폼은 그대로 일반 제출이라 서버 검증 오류·입력값 유지 흐름이 바뀌지 않는다. 줄이지 못하면 원본을 올린다.
+            // 저장 버튼의 disabled 는 옵션 삭제 경고가 쓰므로 건드리지 않고, 줄이는 중의 제출은 미뤘다가 다시 보낸다.
+            (function () {
+                var UPLOAD_MAX_DIMENSION = 1600;
+                var UPLOAD_JPEG_QUALITY = 0.85;
+                var RESIZE_TIMEOUT_MS = 15000;
+                var WAITING_LABEL = '사진 줄이는 중...';
+                var photoInput = document.getElementById('photo');
+                var form = document.getElementById('product-form');
+                var submitButton = document.getElementById('submit-button');
+                if (!photoInput || !form || !submitButton || !window.ImageResize || typeof DataTransfer === 'undefined') {
+                    return;
+                }
+
+                var resizeInProgress = null; // 진행 중인 축소 Promise
+                var submitWhenReady = false;
+                var originalLabel = submitButton.textContent;
+
+                function setWaiting(waiting) {
+                    submitWhenReady = waiting;
+                    submitButton.textContent = waiting ? WAITING_LABEL : originalLabel;
+                }
+
+                function resubmit() {
+                    // requestSubmit/버튼 클릭은 submit 핸들러(가격 쉼표 제거, 저장 막힘 검사)를 다시 거친다.
+                    if (form.requestSubmit) {
+                        form.requestSubmit(submitButton);
+                    } else {
+                        submitButton.click();
+                    }
+                }
+
+                photoInput.addEventListener('change', function () {
+                    var file = photoInput.files && photoInput.files[0];
+                    if (!file) {
+                        resizeInProgress = null;
+                        setWaiting(false);
+                        return;
+                    }
+                    var thisResize = window.ImageResize
+                        .shrinkIfLarger(file, UPLOAD_MAX_DIMENSION, UPLOAD_JPEG_QUALITY, RESIZE_TIMEOUT_MS)
+                        .then(function (resized) {
+                            if (thisResize !== resizeInProgress) {
+                                return; // 그사이 다른 사진을 골랐다
+                            }
+                            if (resized) {
+                                try {
+                                    var transfer = new DataTransfer();
+                                    transfer.items.add(resized);
+                                    photoInput.files = transfer.files;
+                                } catch (e) {
+                                    // 파일 바꿔 끼우기를 못 하는 브라우저 — 원본을 올린다
+                                }
+                            }
+                            resizeInProgress = null;
+                            if (submitWhenReady) {
+                                setWaiting(false);
+                                resubmit();
+                            }
+                        });
+                    resizeInProgress = thisResize;
+                });
+
+                // 줄이는 중에 저장을 누르면 끝날 때까지 기다렸다가 다시 제출한다(원본이 올라가지 않게).
+                form.addEventListener('submit', function (event) {
+                    if (resizeInProgress) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        setWaiting(true);
+                    }
+                }, true);
             })();
         </script>
         <script th:inline="none">
@@ -1287,36 +1363,6 @@
                     }
                 }
 
-                // 전송 전 리사이즈/압축 — 원본을 그대로 보내면 비용/속도가 낭비된다.
-                function resizeImage(file) {
-                    return new Promise(function (resolve, reject) {
-                        var img = new Image();
-                        var url = URL.createObjectURL(file);
-                        img.onload = function () {
-                            URL.revokeObjectURL(url);
-                            var scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
-                            var width = Math.max(1, Math.round(img.width * scale));
-                            var height = Math.max(1, Math.round(img.height * scale));
-                            var canvas = document.createElement('canvas');
-                            canvas.width = width;
-                            canvas.height = height;
-                            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                            canvas.toBlob(function (blob) {
-                                if (!blob) {
-                                    reject(new Error('resize failed'));
-                                    return;
-                                }
-                                resolve(blob);
-                            }, 'image/jpeg', JPEG_QUALITY);
-                        };
-                        img.onerror = function () {
-                            URL.revokeObjectURL(url);
-                            reject(new Error('image load failed'));
-                        };
-                        img.src = url;
-                    });
-                }
-
                 function csrfHeaders() {
                     var tokenMeta = document.querySelector('meta[name="_csrf"]');
                     var headerMeta = document.querySelector('meta[name="_csrf_header"]');
@@ -1339,7 +1385,8 @@
                     clearResults();
                     setLoading(true);
 
-                    resizeImage(file).then(function (resizedBlob) {
+                    // 전송 전 리사이즈/압축 — 원본을 그대로 보내면 비용/속도가 낭비된다.
+                    window.ImageResize.toJpeg(file, MAX_DIMENSION, JPEG_QUALITY).then(function (resizedBlob) {
                         var formData = new FormData();
                         formData.append('photo', resizedBlob, 'photo.jpg');
                         formData.append('category', currentCategory());
