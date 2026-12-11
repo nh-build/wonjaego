@@ -1,6 +1,8 @@
 const CACHE_VERSION = 'v4';
 const STATIC_CACHE_NAME = `wonjaego-static-${CACHE_VERSION}`;
 
+// 상품 사진(/products/{id}/photo[/thumbnail]?v=…)은 확장자가 없어 여기서 가로채지 않는다 — 소유자 확인과
+// 버전 주소 + 브라우저 HTTP 캐시(1년, private)에 맡긴다. 이 패턴을 넓힐 때 사진 주소가 섞이지 않게 할 것.
 const STATIC_ASSET_PATTERN = /\.(?:css|js|png|jpg|jpeg|svg|webp|gif|ico|woff2?|ttf|otf)$/;
 
 function isCacheableStaticAsset(pathname) {

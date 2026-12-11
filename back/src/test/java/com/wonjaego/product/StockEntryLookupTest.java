@@ -1,5 +1,6 @@
 package com.wonjaego.product;
 
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -135,7 +136,7 @@ class StockEntryLookupTest {
 
         mockMvc.perform(get("/products/search").param("q", "사진있는검색상품").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].imageUrl").value("/products/" + productId + "/photo/thumbnail"));
+                .andExpect(jsonPath("$[0].imageUrl").value(startsWith("/products/" + productId + "/photo/thumbnail?v=")));
     }
 
     @Test
@@ -145,7 +146,7 @@ class StockEntryLookupTest {
 
         mockMvc.perform(get("/products/" + productId + "/stock-entry").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.imageUrl").value("/products/" + productId + "/photo/thumbnail"));
+                .andExpect(jsonPath("$.imageUrl").value(startsWith("/products/" + productId + "/photo/thumbnail?v=")));
     }
 
     @Test

@@ -13,6 +13,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -104,19 +108,45 @@ public class Product extends BaseEntity {
     // 이 상품을 나타내는 이미지 주소의 단일 출처. 저장한 사진이 있으면 그것(FileStorage 뒤, ADR 0003)을,
     // 없으면 채널에서 가져온 이미지 주소를 쓴다.
     // 작게 보이는 화면(목록·입출고 검색·대시보드·입출고 기록)은 썸네일 주소를 쓰고, 썸네일이 없으면 사진으로 대신한다.
+    // 저장한 사진 주소에는 파일 키에서 뽑은 버전(?v=)이 붙는다 — 사진을 바꾸면 주소가 바뀌어 긴 브라우저 캐시를
+    // 줘도 예전 사진이 남지 않는다(ProductController 의 캐시 헤더와 짝).
     public String resolveThumbnailUrl() {
         if (photoKey == null) {
             return externalImageUrl;
         }
-        return thumbnailKey != null ? photoUrl() + "/thumbnail" : photoUrl();
+        return thumbnailKey != null ? versioned(photoUrl() + "/thumbnail", thumbnailKey) : resolvePhotoUrl();
     }
 
     // 크게 보이는 화면(상세·수정 미리보기)용.
     public String resolvePhotoUrl() {
-        return photoKey != null ? photoUrl() : externalImageUrl;
+        return photoKey != null ? versioned(photoUrl(), photoKey) : externalImageUrl;
     }
 
     private String photoUrl() {
         return "/products/" + getId() + "/photo";
+    }
+
+    // 화면이 쓰는 주소의 버전과 같은가 — 같으면 그 주소의 내용은 바뀌지 않는다(긴 캐시 가능).
+    public boolean isCurrentPhotoVersion(String version) {
+        return photoKey != null && fileVersion(photoKey).equals(version);
+    }
+
+    public boolean isCurrentThumbnailVersion(String version) {
+        return thumbnailKey != null && fileVersion(thumbnailKey).equals(version);
+    }
+
+    private static String versioned(String url, String fileKey) {
+        return url + "?v=" + fileVersion(fileKey);
+    }
+
+    // 파일 키의 해시 앞 16자. 키는 저장할 때마다 새로 발급되므로 파일 내용의 버전이 된다. 키는 저장소가 정하는
+    // 불투명한 값(ADR 0003)이라 형식(확장자·S3 접두어 등)에 기대지 않고 해시로 줄인다.
+    private static String fileVersion(String fileKey) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(fileKey.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest, 0, 8);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

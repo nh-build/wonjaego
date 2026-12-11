@@ -7,12 +7,14 @@ import com.wonjaego.movement.MovementService;
 import com.wonjaego.movement.MovementType;
 import com.wonjaego.storage.FileStorage;
 import jakarta.validation.Valid;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
@@ -164,23 +166,31 @@ public class ProductController {
     }
 
     @GetMapping("/products/{id}/photo")
-    public ResponseEntity<Resource> photo(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id) {
+    public ResponseEntity<Resource> photo(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id,
+                                          @RequestParam(value = "v", required = false) String version) {
         Product product = productService.getOwned(principal.getMemberId(), id);
-        return servePhotoFile(id, product.getPhotoKey());
+        return servePhotoFile(id, product.getPhotoKey(), product.isCurrentPhotoVersion(version));
     }
 
     @GetMapping("/products/{id}/photo/thumbnail")
-    public ResponseEntity<Resource> thumbnail(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id) {
+    public ResponseEntity<Resource> thumbnail(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id,
+                                              @RequestParam(value = "v", required = false) String version) {
         Product product = productService.getOwned(principal.getMemberId(), id);
-        return servePhotoFile(id, product.getThumbnailKey());
+        return servePhotoFile(id, product.getThumbnailKey(), product.isCurrentThumbnailVersion(version));
     }
 
-    private ResponseEntity<Resource> servePhotoFile(Long productId, String key) {
+    // 화면이 쓰는 주소(?v=현재 파일 버전)는 내용이 절대 바뀌지 않으므로 1년 캐시한다. 버전이 없거나 예전 버전이면
+    // 현재 사진을 주되 매번 다시 확인하게 해, 예전 주소에 새 사진이 오래 묶이지 않게 한다. 소유자만 보는 사진이라
+    // private(공유 캐시 금지). 오류 응답(404 등)은 이 헤더를 받지 않고 Spring Security 기본값(no-store)을 쓴다.
+    private ResponseEntity<Resource> servePhotoFile(Long productId, String key, boolean currentVersionRequested) {
         if (key == null) {
             throw new ProductPhotoNotFoundException(productId);
         }
+        CacheControl cacheControl = currentVersionRequested
+                ? CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable()
+                : CacheControl.noCache().cachePrivate();
         MediaType mediaType = MediaTypeFactory.getMediaType(key).orElse(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok().contentType(mediaType).body(fileStorage.load(key));
+        return ResponseEntity.ok().cacheControl(cacheControl).contentType(mediaType).body(fileStorage.load(key));
     }
 
     // No ownership check needed here (unlike every other endpoint in this controller) —

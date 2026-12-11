@@ -2,6 +2,7 @@ package com.wonjaego.product;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -188,7 +189,7 @@ class ProductPhotoThumbnailTest {
         productRepository.flush();
 
         mockMvc.perform(get("/products").session(session))
-                .andExpect(content().string(containsString("/products/" + id + "/photo\"")))
+                .andExpect(content().string(containsString("/products/" + id + "/photo?v=")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/products/" + id + "/photo/thumbnail"))));
         mockMvc.perform(get("/products/" + id + "/photo/thumbnail").session(session))
                 .andExpect(status().isNotFound());
@@ -207,14 +208,14 @@ class ProductPhotoThumbnailTest {
         mockMvc.perform(get("/movements").session(session)) // 등록 입고 기록
                 .andExpect(content().string(containsString(thumbnailUrl)));
         mockMvc.perform(get("/products/search").param("q", "화면").session(session))
-                .andExpect(jsonPath("$[0].imageUrl").value(thumbnailUrl));
+                .andExpect(jsonPath("$[0].imageUrl").value(startsWith(thumbnailUrl + "?v=")));
         mockMvc.perform(get("/products/" + id + "/stock-entry").session(session))
-                .andExpect(jsonPath("$.imageUrl").value(thumbnailUrl));
+                .andExpect(jsonPath("$.imageUrl").value(startsWith(thumbnailUrl + "?v=")));
 
         mockMvc.perform(get("/products/" + id).session(session))
-                .andExpect(content().string(containsString("/products/" + id + "/photo\"")));
+                .andExpect(content().string(containsString("/products/" + id + "/photo?v=")));
         mockMvc.perform(get("/products/" + id + "/edit").session(session))
-                .andExpect(content().string(containsString("/products/" + id + "/photo\"")));
+                .andExpect(content().string(containsString("/products/" + id + "/photo?v=")));
     }
 
     @Test
