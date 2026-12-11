@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('더보기')}"></head>
 <body class="app-shell">
     <div th:replace="~{fragments/layout :: appTopbar('더보기', true, false)}"></div>
@@ -88,6 +88,12 @@
                 <a href="/plan" class="menu-row">
                     <span class="menu-label">내 요금제</span>
                     <span class="plan-chip" th:text="${plan.name()}">FREE</span>
+                    <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 6 15 12 9 18"></polyline>
+                    </svg>
+                </a>
+                <a href="/admin/subscriptions" class="menu-row" sec:authorize="hasRole('ADMIN')">
+                    <span class="menu-label">관리자</span>
                     <svg class="menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 6 15 12 9 18"></polyline>
                     </svg>

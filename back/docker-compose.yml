@@ -29,6 +29,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       APP_BASE_URL: ${APP_BASE_URL}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
+      ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}
     volumes:
       - ./data/product-photos:/app/data/product-photos
     restart: always

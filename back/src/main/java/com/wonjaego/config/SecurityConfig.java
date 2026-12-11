@@ -25,6 +25,7 @@ public class SecurityConfig {
                                 "/terms", "/privacy",
                                 "/manifest.json", "/sw.js", "/js/bottom-sheet.js", "/js/legal-sheet.js", "/icons/**", "/images/**",
                                 "/logo_ver1.png").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

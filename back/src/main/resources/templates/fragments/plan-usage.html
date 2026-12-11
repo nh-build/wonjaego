@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- AI 기능별 이번 달 사용량/월 한도 줄(MonthlyUsage). 내 요금제와 관리자 회원 조회가 함께 쓴다.
+     한도를 다 쓴 기능에는 소진 안내가 붙는다. 색은 layout :: tokens 의 :root 변수만 쓴다. -->
+<th:block th:fragment="rows(usage)">
+<style>
+    .usage-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+    .usage-item + .usage-item { border-top: 1px solid var(--color-card-border); padding-top: 12px; margin-top: 8px; }
+    .usage-label { font-size: 0.92rem; font-weight: 700; }
+    .usage-count { font-size: 0.92rem; font-weight: 700; color: var(--color-text); white-space: nowrap; }
+    .usage-exhausted { margin: 6px 0 0; font-size: 0.8rem; font-weight: 700; color: var(--color-warn-text); }
+</style>
+<div class="usage-item" th:each="item : ${usage.features()}">
+    <div class="usage-row">
+        <span class="usage-label" th:text="${item.feature().label}">AI 상품명 추천</span>
+        <span class="usage-count"
+              th:text="${item.used()} + ' / ' + (${item.unlimited()} ? '무제한' : ${item.limit()})">0 / 무제한</span>
+    </div>
+    <p class="usage-exhausted" th:if="${item.exhausted()}">이번 달 한도를 모두 썼어요. 다음 달 1일에 다시 쓸 수 있어요.</p>
+</div>
+</th:block>
+
+<!-- 적용 요금제 배지(FREE/PRO). 내 요금제와 관리자 회원 조회가 함께 쓴다. -->
+<th:block th:fragment="badge(plan)">
+<style>
+    .plan-badge {
+        flex-shrink: 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em;
+        border-radius: 999px; padding: 4px 12px; background: var(--color-tile); color: var(--color-text);
+    }
+    .plan-badge.pro { background: var(--color-accent); }
+</style>
+<span class="plan-badge" th:classappend="${plan.name() == 'PRO'} ? 'pro'" th:text="${plan.name()}">FREE</span>
+</th:block>
+
+</html>
