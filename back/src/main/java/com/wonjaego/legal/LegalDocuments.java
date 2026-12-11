@@ -7,7 +7,7 @@ package com.wonjaego.legal;
 public final class LegalDocuments {
 
     public static final String TERMS_OF_SERVICE_VERSION = "1.0";
-    public static final String PRIVACY_POLICY_VERSION = "1.1";
+    public static final String PRIVACY_POLICY_VERSION = "1.2";
 
     private LegalDocuments() {
     }

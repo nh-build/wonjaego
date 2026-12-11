@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 무료/PRO 요금제 뼈대 (결제 연동 전)
 
