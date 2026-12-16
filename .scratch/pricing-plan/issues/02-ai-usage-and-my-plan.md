@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 요금제(FREE/PRO)와 AI 기능(지금은 AI 상품명 추천 하나)이 정의된다. 용어는 CONTEXT.md를 따른다.
 - [x] AI 사용량은 (Member, AI 기능, 연월) 조합마다 하나이고 유일하다. 증가는 원자적이어서 동시 증가해도 횟수가 빠지지 않는다.

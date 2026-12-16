@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — 관리자의 PRO 켜기·끄기 + 요금제 변경 이력
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 만료일 당일 23:59(한국 시간)에는 PRO(FREE 한도 무시)이고, 다음 날 0:00에는 FREE 한도가 적용된다(시계 이동 테스트). 만료 처리 배치는 없다.
 - [x] `/plan` 표시:

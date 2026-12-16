@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 비로그인 상태에서 `/terms`와 `/privacy`가 GET 200으로 열린다. 로그인 화면으로 리다이렉트되지 않고, 로그인 상태에서도 같은 내용이 보인다.
 - [x] 두 페이지가 메인 `:root` CSS 변수(색, 글꼴, 간격)를 재사용하고, 폰 너비가 기준이다. 좁은 화면에서도 국외이전 표 때문에 가로 스크롤이 생기지 않는다(카드형으로 쌓이는 등).

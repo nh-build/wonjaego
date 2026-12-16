@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — 상품(Product) CRUD, 04 — 판매채널(SalesChannel) CRUD
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `Movement extends BaseEntity`: `product`(`@ManyToOne`, not null), `salesChannel`(`@ManyToOne`, not null), `type`(enum, 이 티켓에서는 `INBOUND`/`SALE`/`RETURN`만 사용), `quantityChange`(부호 있는 정수), `memo`(nullable).
 - [x] `/movements/new`에서 Product + Channel + 타입(INBOUND/SALE/RETURN) + 수량 + 메모(선택)로 Movement를 등록할 수 있다.

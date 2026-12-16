@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 스키마 전환: Product/OptionGroup/OptionValue/ProductVariant + 핵심 흐름 재배선, 02 — 변형별 SKU·품절임박 기준 개별 수정 화면
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `BaseInitData`는 여전히 `dev` 프로필에서만 동작하고, Member가 하나도 없을 때만 샘플 데이터를 생성한다(재기동해도 중복 생성 안 됨).
 - [x] 샘플 Member 1명, SalesChannel 2~3개가 생성된다.

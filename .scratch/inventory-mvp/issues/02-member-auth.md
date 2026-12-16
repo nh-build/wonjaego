@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 프로젝트 부트스트랩 & 베이스 레이아웃
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `Member extends BaseEntity`: `username`(unique, not null), `password`(BCrypt 해시로 저장), `businessName`(not null).
 - [x] `/signup`에서 username/password/상호명으로 가입할 수 있고, 이미 존재하는 username이면 거부되고 에러가 화면에 표시된다.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 공개 법적 문서 페이지(이용약관·개인정보처리방침) + 더보기·로그인 진입점
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `legal` 패키지에 약관 동의 엔티티가 있다. 필드는 Member(not null), 동의 항목, 문서 버전, 동의 시각이다. 행을 추가만 하고 수정·삭제하지 않는다. Member 테이블 스키마는 바뀌지 않는다.
 - [x] 동의 항목 enum에 `TERMS_OF_SERVICE`, `PRIVACY_COLLECTION`, `AGE_OVER_14`가 있다. 각 항목이 기준으로 삼는 문서 버전은 01의 버전 상수에서 온다. 만 14세 확인은 이용약관 버전을 따른다.

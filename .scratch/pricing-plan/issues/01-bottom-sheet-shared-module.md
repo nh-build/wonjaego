@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 공용 바텀시트 모듈이 다음을 제공한다. 열기(history 한 칸 쌓기, 화면 스크롤 잠금), 닫기 요청(쌓은 칸 되돌리기 → popstate에서 실제로 닫힘), 바깥 클릭·Esc 처리, 새로고침 시 남은 history 표시 정리. 여러 시트가 한 페이지에 있어도 서로 간섭하지 않는다.
 - [x] 약관 팝업은 공용 모듈 위에서 "주소에서 문서 본문을 가져와 보여 주기"와 "팝업 안 문서 간 링크는 팝업 안에서 바꿔 보여 주기"만 맡는다.

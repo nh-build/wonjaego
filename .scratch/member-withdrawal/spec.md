@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 회원 탈퇴
 

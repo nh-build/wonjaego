@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `/products` 등록 화면을 처음 열면 옵션 입력 줄이 1개만 보인다(나머지 4개는 DOM에 존재하되 숨겨져 있음).
 - [x] "+" 버튼을 누르면 숨겨진 줄 중 가장 앞의 것이 보인다.

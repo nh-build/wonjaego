@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 원재고 MVP — 멀티채널 재고관리 웹앱
 

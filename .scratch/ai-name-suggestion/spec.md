@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # AI 상품명 추천
 

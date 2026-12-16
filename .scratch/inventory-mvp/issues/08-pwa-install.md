@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 프로젝트 부트스트랩 & 베이스 레이아웃
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `manifest.json`(앱 이름, 아이콘, `display: standalone`)이 제공되고 베이스 레이아웃에 링크돼 있다.
 - [x] 최소 서비스워커가 등록되어 정적 자산(CSS/JS/아이콘 등)을 캐시 우선 전략으로 서빙한다. API/화면 응답이나 데이터는 캐시하지 않는다.
