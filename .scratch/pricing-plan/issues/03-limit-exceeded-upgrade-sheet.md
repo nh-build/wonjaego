@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 바텀시트 공용 모듈로 뽑기, 02 — AI 사용량 집계 + "내 요금제" 화면
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] AI 사용 관문이 호출 전에 한도를 확인한다. 사용량 ≥ 한도면 AI 클라이언트를 부르지 않고 한도 초과로 끝낸다. 이때 사용량은 그대로다.
 - [x] 한도 초과 응답은 HTTP 429이고, JSON 본문은 `code: "AI_LIMIT_EXCEEDED"`, `feature`, `plan`, `limit`, `used`, `planUrl: "/plan"`이다. 400·502 응답 계약은 바뀌지 않는다.

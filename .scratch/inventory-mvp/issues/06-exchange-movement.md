@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — 재고 기록: 입고/판매/반품 Movement + 총재고 반영
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `Movement.type`에 `EXCHANGE`가 사용 가능해진다.
 - [x] `/movements/new`의 교환 폼에서 채널 + 원 Product + 수량 + 메모(선택)를 입력하고, 새 Product를 비워두면 "동일 Product 교환"으로 처리돼 `quantityChange = 0`인 `EXCHANGE` Movement 한 건만 생성되며 `stockQuantity`는 변하지 않는다.

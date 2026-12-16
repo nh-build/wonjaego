@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `com.wonjaego.ai` 패키지에 `NamingConcept`(SIMPLE/LOVELY/SEXY/CASUAL, 고정 4종·고정 순서, 한글 표시 라벨), `NameSuggestion`(concept + name), `NameSuggestionClient` 인터페이스(`List<NameSuggestion> suggest(List<String> keywords)`, 항상 4개를 컨셉 순서대로 반환), `NameSuggestionFailedException`이 있다.
 - [x] `AnthropicNameSuggestionClient`(`NameSuggestionClient`의 유일한 구현체)가 Spring `RestClient`로 Anthropic Messages API(Claude Haiku 4.5, `claude-haiku-4-5-20251001`)를 호출한다. 응답은 자유 텍스트 파싱이 아니라 Tool Use 강제 호출로 받아 안정적으로 파싱한다. 호출 실패(네트워크 오류, 비2xx, 예상과 다른 응답 구조)는 모두 `NameSuggestionFailedException`으로 감싼다.

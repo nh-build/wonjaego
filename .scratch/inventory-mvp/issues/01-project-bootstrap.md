@@ -4,7 +4,7 @@
 
 **Blocked by:** 없음 — 바로 시작 가능
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 루트 패키지 `com.wonjaego`, 메인 클래스 `com.wonjaego.WonjaegoApplication`에 `@EnableJpaAuditing`이 붙어 있고 `gradlew bootRun`으로 앱이 기동된다.
 - [x] `spring.jpa.open-in-view=false`로 설정돼 있다.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — 회원가입/로그인/로그아웃/내 정보, 03 — 상품(Product) CRUD, 04 — 판매채널(SalesChannel) CRUD, 05 — 재고 기록: 입고/판매/반품 Movement + 총재고 반영, 06 — 교환(Exchange) Movement
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `BaseInitData`(`ApplicationRunner`)는 `dev` 프로필에서만 동작하고, `test` 프로필에서는 실행되지 않는다.
 - [x] Member가 하나도 없을 때만 샘플 데이터를 생성한다(재기동해도 중복 생성되지 않는다).

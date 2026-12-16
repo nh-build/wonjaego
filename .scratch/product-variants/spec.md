@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 상품 옵션(Variant) 구조 전환
 

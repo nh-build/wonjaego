@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — 회원가입/로그인/로그아웃/내 정보
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `SalesChannel extends BaseEntity`: `member`(`@ManyToOne`), `name`(해당 Member 범위 내 unique).
 - [x] `/channels`에서 채널 이름을 직접 입력해 등록할 수 있다(고정 목록이 아님).

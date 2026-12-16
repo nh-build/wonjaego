@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `Product`는 member/name/price만 갖는다(sku·stockQuantity·lowStockThreshold 제거).
 - [x] `OptionGroup`(Product 1:N, name)과 `OptionValue`(OptionGroup 1:N)가 존재한다.

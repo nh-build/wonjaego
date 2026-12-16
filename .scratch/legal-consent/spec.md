@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 이용약관·개인정보처리방침 페이지 + 회원가입 약관 동의
 

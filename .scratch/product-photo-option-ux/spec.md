@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 상품 사진 등록 + 옵션 입력 UX 개선
 

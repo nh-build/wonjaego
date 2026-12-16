@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 회원 탈퇴 흐름(확인 화면 + 본인 확인 + 전체 삭제 + 탈퇴 기록)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 기준 시각을 인자로 받는 서비스 메서드(예: `purgeExpired(now)`)가 `withdrawnAt`이 now보다 1년 넘게 이전인 탈퇴 기록을 삭제한다.
 - [x] `@EnableScheduling`이 켜져 있고, 하루 한 번 도는 스케줄 작업이 위 메서드를 현재 시각으로 호출한다.

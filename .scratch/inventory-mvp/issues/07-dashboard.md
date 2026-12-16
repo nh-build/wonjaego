@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — 상품(Product) CRUD
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 대시보드에 로그인한 Member 소유 Product의 총 개수와 `stockQuantity` 합계가 표시된다.
 - [x] 대시보드에 `stockQuantity`가 `lowStockThreshold`(설정 안 됐으면 기본값 5) 이하인 Product 목록이 표시된다.

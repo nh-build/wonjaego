@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — 회원가입/로그인/로그아웃/내 정보
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `Product extends BaseEntity`: `member`(`@ManyToOne`), `name`, `sku`(해당 Member 범위 내 unique), `price`(`BigDecimal`), `stockQuantity`(`int`, 0 이상), `lowStockThreshold`(`Integer`, nullable).
 - [x] `/products`에서 상품명/SKU/가격/초기 총재고/품절임박 기준(비워도 됨)으로 Product를 등록할 수 있다.

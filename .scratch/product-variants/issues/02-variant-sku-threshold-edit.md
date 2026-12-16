@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 스키마 전환: Product/OptionGroup/OptionValue/ProductVariant + 핵심 흐름 재배선
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `/products/{productId}` 상세 화면의 변형 목록에서 각 ProductVariant로 수정 화면 진입점이 있다.
 - [x] 수정 화면에서 해당 ProductVariant의 SKU와 품절임박 기준을 입력·수정할 수 있다(둘 다 비워둘 수 있음).

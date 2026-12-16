@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 상품 사진 축소·썸네일·캐시와 S3 저장소 이전
 

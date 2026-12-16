@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `com.wonjaego.storage` 패키지에 `FileStorage` 인터페이스(`store`/`load`/`delete`, 키 기반)와 그 유일한 구현체 `LocalFileStorage`(설정 가능한 로컬 base 디렉터리에 저장)가 있다.
 - [x] `Product`에 nullable `photoKey`(String) 필드가 있다 — 파일 경로가 아니라 저장소가 발급한 키를 저장한다.
