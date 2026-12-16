@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** needs-triage
 
 - [ ] `ChannelType.SMARTSTORE` 연동 지원을 켠다. 채널 목록에서 "준비중"이 사라진다.
 - [ ] 입력란 이름과 안내 문구가 채널별로 다르다(지그재그 화면은 그대로).
