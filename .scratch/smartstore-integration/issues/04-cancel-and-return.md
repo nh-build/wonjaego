@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] 결제→취소, 결제→반품, 결제 전 취소, 같은 취소 두 번 읽기 테스트.
 - [ ] 교환 상태는 외부 주문 상태만 바꾸고 재고는 그대로.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] 외부 주문 엔티티(상품주문번호 유일, 연결된 ProductVariant, 수량, 마지막 상태, 반영 여부).
 - [ ] 변경 상품주문 조회(최대 24시간 구간씩 나눠 읽기) → 상세 조회.

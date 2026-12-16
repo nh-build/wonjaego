@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] `@Scheduled` 작업(기존 SchedulingConfig), 지금 가져오기와 동시에 돌지 않게 막기.
 - [ ] 호출 한도(429)·토큰 만료·서버 오류 처리와 로그.

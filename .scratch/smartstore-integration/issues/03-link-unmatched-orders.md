@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] 매핑 저장(스마트스토어 원상품번호+옵션 코드 → ProductVariant).
 - [ ] 연결 시 같은 옵션의 대기 주문 모두 반영.
