@@ -77,6 +77,23 @@ class ChannelConnectTest {
     }
 
     @Test
+    void 스마트스토어_API_키_발급_방법_도움말이_5단계와_서버_IP_커머스API센터_링크를_포함한다() throws Exception {
+        MockHttpSession session = AuthTestSupport.signUpAndLogin(mockMvc, "conn7", "password123", "가게7");
+
+        mockMvc.perform(get("/channels/connect").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("네이버 커머스API센터에서 10분이면 돼요")))
+                .andExpect(content().string(containsString("커머스API센터에 로그인")))
+                .andExpect(content().string(containsString("[애플리케이션 등록] → [등록하기]")))
+                .andExpect(content().string(containsString("[API호출 IP]에 원재고 서버 IP를 넣고 [추가]")))
+                .andExpect(content().string(containsString("203.0.113.10")))
+                .andExpect(content().string(containsString("[주문 판매자]와 [상품/N배송] API 그룹 추가 → [등록]")))
+                .andExpect(content().string(containsString("애플리케이션 ID·시크릿을 앱 연동 화면에 붙여넣기")))
+                .andExpect(content().string(containsString("시크릿 옆 [재발급]은 누르지 마세요")))
+                .andExpect(content().string(containsString("href=\"https://apicenter.commerce.naver.com\"")));
+    }
+
+    @Test
     void 키를_입력하고_연동하면_암호화되어_저장되고_관리화면으로_이동한다() throws Exception {
         MockHttpSession session = AuthTestSupport.signUpAndLogin(mockMvc, "conn2", "password123", "가게2");
 

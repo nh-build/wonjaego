@@ -3,6 +3,7 @@ package com.wonjaego.channel;
 import com.wonjaego.member.MemberPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +18,11 @@ public class ChannelConnectController {
 
     private final ChannelCredentialService channelCredentialService;
     private final ChannelCredentialRepository channelCredentialRepository;
+
+    // 스마트스토어 키 발급 안내에 보여줄 원재고 서버 IP — 셀러가 커머스API센터 애플리케이션의
+    // [API호출 IP]에 등록해야 네이버가 호출을 받아준다. 비어 있으면 안내에서 문의 문구를 보여준다.
+    @Value("${wonjaego.smartstore.server-ip:}")
+    private String smartstoreServerIp;
 
     @GetMapping("/channels/connect")
     public String form(@AuthenticationPrincipal MemberPrincipal principal, Model model) {
@@ -50,6 +56,7 @@ public class ChannelConnectController {
 
     private void addFormOptions(MemberPrincipal principal, Model model) {
         model.addAttribute("channelTypes", ChannelType.values());
+        model.addAttribute("smartstoreServerIp", smartstoreServerIp);
         model.addAttribute("zigzagConnected",
                 channelCredentialRepository.findByMemberIdAndChannelType(principal.getMemberId(), ChannelType.ZIGZAG).isPresent());
     }
