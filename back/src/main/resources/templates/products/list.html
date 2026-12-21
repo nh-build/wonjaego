@@ -84,7 +84,7 @@
         .summary-count { font-weight: 700; }
 
         .global-error {
-            background: var(--color-warn-bg); color: var(--color-warn-text);
+            background: var(--color-warn-bg);
             border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.85rem;
         }
 
@@ -155,7 +155,7 @@
 <body class="app-shell">
     <div th:replace="~{fragments/layout :: appTopbar('상품 목록', true, false)}"></div>
     <div class="page app-content">
-        <div th:if="${error}" class="global-error">
+        <div th:if="${error}" class="app-alert global-error">
             <span th:text="${error}"></span>
         </div>
 

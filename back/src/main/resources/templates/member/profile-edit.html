@@ -26,7 +26,7 @@
             }
             .field-input:disabled { color: var(--color-text-muted); background: var(--color-tile); cursor: not-allowed; }
 
-            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--color-warn-text); }
+            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; }
 
             .save-button {
                 display: block; width: 100%; margin-top: 28px; border: none; border-radius: 14px; padding: 15px;
@@ -44,7 +44,7 @@
             <form th:action="@{/me/edit}" th:object="${form}" method="post">
                 <label class="field-label" for="businessName">이름</label>
                 <input id="businessName" type="text" th:field="*{businessName}" class="field-input">
-                <span class="field-error" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></span>
+                <span class="app-alert field-error" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></span>
 
                 <label class="field-label" for="email">이메일</label>
                 <input id="email" type="text" disabled class="field-input"

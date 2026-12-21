@@ -28,9 +28,9 @@
             .expired-note { font-size: 0.8rem; font-weight: 700; color: var(--color-warn-text); }
             .flash-message {
                 margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 700;
-                background: var(--color-ok-bg); color: var(--color-ok-text);
+                background: var(--color-ok-bg);
             }
-            .form-error { margin: 8px 2px 0; font-size: 0.85rem; font-weight: 700; color: var(--color-warn-text); }
+            .form-error { margin: 8px 2px 0; font-size: 0.85rem; font-weight: 700; }
             .action-form + .action-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-card-border); }
             .action-label { display: block; font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 6px; }
             .action-row { display: flex; gap: 8px; align-items: center; }
@@ -65,7 +65,7 @@
                 <button class="search-button" type="submit">찾기</button>
             </form>
 
-            <p class="flash-message" th:if="${message}" th:text="${message}">완료</p>
+            <p class="app-alert flash-message" th:if="${message}" th:text="${message}">완료</p>
 
             <div class="card" th:if="${notFound}">
                 <p class="not-found">해당 아이디의 회원이 없습니다</p>
@@ -100,7 +100,7 @@
                             <input class="date-input" type="date" id="expiresOn" name="expiresOn" th:value="${defaultExpiresOn}">
                             <button class="action-button" type="submit">PRO 켜기</button>
                         </div>
-                        <p class="form-error" th:if="${grantError}" th:text="${grantError}">만료일 오류</p>
+                        <p class="app-alert form-error" th:if="${grantError}" th:text="${grantError}">만료일 오류</p>
                         <p class="action-hint">만료일 하루 끝(한국 시간)까지 PRO예요. 비우면 무기한, 이미 PRO면 만료일을 바꿔요.</p>
                     </form>
                     <form class="action-form" method="post" th:action="@{/admin/subscriptions/free}">

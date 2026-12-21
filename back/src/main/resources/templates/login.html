@@ -9,11 +9,10 @@
                 <p class="login-tagline -mt-2">All your stock, in ONE</p>
 
                 <div class="w-full">
-                    <p th:if="${param.error}" class="alert alert-error text-sm py-2 mb-3">아이디 또는 비밀번호가 올바르지 않습니다.</p>
-                    <p th:if="${param.registered}" class="alert alert-success text-sm py-2 mb-3">가입이 완료됐습니다. 로그인해주세요.</p>
-                    <p th:if="${param.logout}" class="alert alert-info text-sm py-2 mb-3">로그아웃되었습니다.</p>
-                    <p th:if="${param.withdrawn}" class="alert alert-info text-sm py-2 mb-3">탈퇴가 완료됐어요.</p>
-                    <p th:if="${param.reset}" class="alert alert-success text-sm py-2 mb-3">비밀번호가 변경됐습니다. 새 비밀번호로 로그인해주세요.</p>
+                    <p th:if="${param.registered}" class="app-alert alert alert-success text-sm py-2 mb-3">가입이 완료됐습니다. 로그인해주세요.</p>
+                    <p th:if="${param.logout}" class="app-alert alert alert-info text-sm py-2 mb-3">로그아웃되었습니다.</p>
+                    <p th:if="${param.withdrawn}" class="app-alert alert alert-info text-sm py-2 mb-3">탈퇴가 완료됐어요.</p>
+                    <p th:if="${param.reset}" class="app-alert alert alert-success text-sm py-2 mb-3">비밀번호가 변경됐습니다. 새 비밀번호로 로그인해주세요.</p>
 
                     <form th:action="@{/login}" method="post" class="flex flex-col gap-4">
                         <div class="flex flex-col gap-1">
@@ -26,7 +25,14 @@
                             <input id="password" type="password" name="password" placeholder="••••••••"
                                    class="input input-bordered rounded-full w-full">
                         </div>
-                        <button type="submit" class="btn btn-primary rounded-full mt-2">로그인</button>
+                        <!-- 로그인 실패 문구는 버튼 바로 위(8px 간격). 문구 칸은 문구가 없을 때도
+                             같은 높이를 차지해서, 나타나고 사라질 때 버튼이 위아래로 움직이지 않는다. -->
+                        <div class="login-submit">
+                            <div class="login-error-slot">
+                                <p th:if="${param.error}" class="app-alert text-sm">아이디 또는 비밀번호가 올바르지 않습니다.</p>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-full">로그인</button>
+                        </div>
                     </form>
 
                     <p class="text-center text-sm text-base-content/60 mt-4">
@@ -56,6 +62,21 @@
             letter-spacing: 0.05em;
             font-size: 0.95rem;
             margin: 0;
+        }
+
+        .login-submit {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .login-error-slot {
+            min-height: 20px;
+        }
+
+        .login-error-slot .app-alert {
+            margin: 0;
+            line-height: 20px;
         }
     </style>
 </body>

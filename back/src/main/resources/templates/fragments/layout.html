@@ -31,7 +31,39 @@
         --color-warn-bg: var(--warn-bg);
         --color-ok-text: var(--good);
         --color-ok-bg: var(--good-bg);
+
+        /* 알림 문구(오류·안내·성공 메시지) 글자색. 아래 공용 규칙 한 곳에서만 쓴다. */
+        --alert-text: #D9667F;
     }
+
+    /* 알림 문구 공통 컴포넌트 — 앱의 모든 알림·오류 문구는 class="app-alert" 를 붙이고,
+       글자색과 앞의 느낌표 아이콘은 여기 한 곳에서만 정한다. 화면별 <style>의
+       .field-error/.global-error 등에는 배경·여백만 두고 color 를 다시 쓰지 않는다.
+       daisyUI·Tailwind 규칙은 @layer 안에 있어서 layer 밖의 이 규칙이 우선한다. */
+    .app-alert {
+        color: var(--alert-text);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    /* display:flex 가 Tailwind .hidden(layer 안)을 이기므로 숨김을 여기서 다시 지켜 준다. */
+    .app-alert.hidden { display: none; }
+
+    .app-alert::before {
+        content: "!";
+        flex: 0 0 15px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--alert-text);
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 15px;
+        text-align: center;
+    }
+    /* 스크립트가 문구를 채우기 전(빈 칸)에는 아이콘도 숨긴다. */
+    .app-alert:empty::before { content: none; }
 </style>
 </th:block>
 
@@ -255,8 +287,11 @@
                 justify-content: center;
             }
 
-            .app-tab.active { color: var(--point); }
-            .app-tab.active .app-tab-icon { background: var(--face); }
+            .app-tab.active .app-tab-icon {
+                color: var(--btn);
+                background: #FFFFFF;
+                box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+            }
         </style>
         <a href="/" class="app-tab" th:classappend="${activeTab == 'home'} ? 'active' : ''">
             <span class="app-tab-icon">

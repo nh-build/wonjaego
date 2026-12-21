@@ -10,7 +10,7 @@
                 <h2 class="card-title justify-center text-2xl">재고 기록</h2>
 
                 <form th:action="@{/movements/new}" th:object="${form}" method="post" class="flex flex-col gap-4">
-                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="app-alert alert alert-error">
                         <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
                     </div>
 
@@ -20,7 +20,7 @@
                             <option value="">선택</option>
                             <option th:each="v : ${variants}" th:value="${v.id}" th:text="${v.displayName}"></option>
                         </select>
-                        <span class="text-error text-sm" th:if="${#fields.hasErrors('variantId')}" th:errors="*{variantId}"></span>
+                        <span class="app-alert text-sm" th:if="${#fields.hasErrors('variantId')}" th:errors="*{variantId}"></span>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="label" for="salesChannelId">채널</label>
@@ -28,7 +28,7 @@
                             <option value="">선택</option>
                             <option th:each="c : ${channels}" th:value="${c.id}" th:text="${c.name}"></option>
                         </select>
-                        <span class="text-error text-sm" th:if="${#fields.hasErrors('salesChannelId')}" th:errors="*{salesChannelId}"></span>
+                        <span class="app-alert text-sm" th:if="${#fields.hasErrors('salesChannelId')}" th:errors="*{salesChannelId}"></span>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="label" for="type">구분</label>
@@ -36,12 +36,12 @@
                             <option value="">선택</option>
                             <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
                         </select>
-                        <span class="text-error text-sm" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
+                        <span class="app-alert text-sm" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="label" for="quantity">수량</label>
                         <input id="quantity" type="number" th:field="*{quantity}" class="input input-bordered w-full">
-                        <span class="text-error text-sm" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                        <span class="app-alert text-sm" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="label" for="memo">메모 (선택)</label>
@@ -53,7 +53,7 @@
                             <option value="">선택 안 함</option>
                             <option th:each="v : ${variants}" th:value="${v.id}" th:text="${v.displayName}"></option>
                         </select>
-                        <span class="text-error text-sm" th:if="${#fields.hasErrors('newVariantId')}" th:errors="*{newVariantId}"></span>
+                        <span class="app-alert text-sm" th:if="${#fields.hasErrors('newVariantId')}" th:errors="*{newVariantId}"></span>
                     </div>
                     <button type="submit" class="btn btn-primary mt-2">기록</button>
                 </form>

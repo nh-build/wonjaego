@@ -17,7 +17,7 @@
             .page { max-width: 480px; margin: 0 auto; padding: 20px 20px 40px; }
 
             .global-error {
-                background: var(--color-warn-bg); color: var(--color-warn-text);
+                background: var(--color-warn-bg);
                 border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.85rem;
             }
 
@@ -157,11 +157,11 @@
                 border: none; background: var(--color-button-bg); color: var(--color-button-text);
                 border-radius: 999px; padding: 8px 18px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit;
             }
-            .save-bar-error { font-size: 0.78rem; color: var(--color-warn-text); margin-top: 6px; }
+            .save-bar-error { font-size: 0.78rem; margin-top: 6px; }
         </style>
 
         <div class="page">
-            <div th:if="${error}" class="global-error">
+            <div th:if="${error}" class="app-alert global-error">
                 <span th:text="${error}"></span>
             </div>
 
@@ -272,7 +272,7 @@
                 <span id="save-bar-count" class="save-bar-count"></span>
                 <button type="button" id="save-bar-button" class="save-bar-button">저장</button>
             </div>
-            <p id="save-bar-error" class="save-bar-error"></p>
+            <p id="save-bar-error" class="app-alert save-bar-error"></p>
         </div>
     </main>
     <div th:replace="~{fragments/layout :: appTabbar('products')}"></div>

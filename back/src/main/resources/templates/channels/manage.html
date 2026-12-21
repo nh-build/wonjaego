@@ -40,8 +40,8 @@
         .global-message {
             border-radius: 12px; padding: 12px 14px; margin: 16px 0; font-size: 0.85rem;
         }
-        .global-message.error { background: var(--color-warn-bg); color: var(--color-warn-text); }
-        .global-message.success { background: var(--color-ok-bg); color: var(--color-ok-text); font-weight: 600; }
+        .global-message.error { background: var(--color-warn-bg); }
+        .global-message.success { background: var(--color-ok-bg); font-weight: 600; }
 
         .status-card {
             margin-top: 16px; background: var(--color-card); border: 1px solid var(--color-card-border);
@@ -111,8 +111,8 @@
 <body class="app-shell">
     <div th:replace="~{fragments/layout :: appTopbar(${channel.channelType().label} + ' 관리', true, false)}"></div>
     <div class="page app-content">
-        <div th:if="${error}" class="global-message error" th:text="${error}"></div>
-        <div th:if="${importResult != null}" class="global-message success"
+        <div th:if="${error}" class="app-alert global-message error" th:text="${error}"></div>
+        <div th:if="${importResult != null}" class="app-alert global-message success"
              th:text="${importResult.productCount()} + '개 상품을 가져왔어요!'"></div>
 
         <div class="status-card">

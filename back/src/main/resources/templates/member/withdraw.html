@@ -22,7 +22,7 @@
                 width: 100%; box-sizing: border-box; border: 1px solid var(--color-card-border); border-radius: 12px;
                 padding: 12px 14px; font-family: inherit; font-size: 0.95rem; color: var(--color-text); background: var(--color-card);
             }
-            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--color-warn-text); }
+            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; }
 
             .confirm-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; font-size: 0.9rem; line-height: 1.5; cursor: pointer; }
             .confirm-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--color-warn-text); }
@@ -53,13 +53,13 @@
                 <label class="field-label" for="currentPassword">현재 비밀번호</label>
                 <input id="currentPassword" type="password" th:field="*{currentPassword}" class="field-input"
                        autocomplete="current-password">
-                <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
+                <span class="app-alert field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
 
                 <label class="confirm-row">
                     <input type="checkbox" th:field="*{confirmed}">
                     <span>모든 데이터가 삭제되며 되돌릴 수 없음을 확인했어요</span>
                 </label>
-                <span class="field-error" th:if="${#fields.hasErrors('confirmed')}" th:errors="*{confirmed}"></span>
+                <span class="app-alert field-error" th:if="${#fields.hasErrors('confirmed')}" th:errors="*{confirmed}"></span>
 
                 <div class="actions">
                     <a href="/me" class="cancel-button">취소</a>

@@ -19,7 +19,7 @@
             }
 
             .global-error {
-                background: var(--color-warn-bg); color: var(--color-warn-text);
+                background: var(--color-warn-bg);
                 border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.85rem;
             }
 
@@ -45,7 +45,7 @@
                 white-space: nowrap; font-family: inherit;
             }
 
-            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--color-warn-text); }
+            .field-error { display: block; margin-top: 6px; font-size: 0.82rem; }
             .field-hint { margin-top: 8px; font-size: 0.78rem; color: var(--color-text-muted); }
 
             .field-input-suffix { display: flex; align-items: center; gap: 6px; }
@@ -94,7 +94,7 @@
                 animation: suggestion-spin 0.7s linear infinite;
             }
             @keyframes suggestion-spin { to { transform: rotate(360deg); } }
-            .suggestion-error { font-size: 0.8rem; color: var(--color-warn-text); }
+            .suggestion-error { font-size: 0.8rem; }
             .gemini-notice-box {
                 background: var(--color-warn-bg); border-radius: 10px; padding: 8px 10px;
                 font-size: 0.78rem; line-height: 1.5; color: var(--color-text);
@@ -247,7 +247,6 @@
             }
             #barcode-scan-reader { width: 100%; min-height: 220px; border-radius: 12px; overflow: hidden; background: #000; }
             .scan-modal-message { margin: 0; font-size: 0.82rem; color: var(--color-text-muted); }
-            .scan-modal-message.error { color: var(--color-warn-text); }
 
             .disappearing-warning {
                 background: var(--color-warn-bg); color: var(--color-warn-text);
@@ -257,12 +256,12 @@
         </style>
 
         <div class="page">
-            <div th:if="${error}" class="global-error">
+            <div th:if="${error}" class="app-alert global-error">
                 <span th:text="${error}"></span>
             </div>
 
             <form id="product-form" th:action="@{${formAction}}" th:object="${form}" method="post" enctype="multipart/form-data">
-                <div th:if="${#fields.hasGlobalErrors()}" class="global-error">
+                <div th:if="${#fields.hasGlobalErrors()}" class="app-alert global-error">
                     <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
                 </div>
 
@@ -277,7 +276,7 @@
                             <span class="photo-caption">사진 추가</span>
                         </span>
                     </label>
-                    <span class="field-error" th:if="${#fields.hasErrors('photo')}" th:errors="*{photo}"></span>
+                    <span class="app-alert field-error" th:if="${#fields.hasErrors('photo')}" th:errors="*{photo}"></span>
                 </div>
 
                 <div class="form-card">
@@ -292,7 +291,7 @@
                     </select>
                     <input id="category-custom" type="text" placeholder="카테고리를 입력하세요"
                            class="field-input" style="margin-top: 8px; display: none;">
-                    <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                    <span class="app-alert field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
                 </div>
 
                 <div class="form-card">
@@ -301,7 +300,7 @@
                         <input id="name" type="text" th:field="*{name}" placeholder="예: 린넨 여름 원피스" class="field-input">
                         <button type="button" id="name-suggestion-toggle" class="accent-button">✨ AI 추천</button>
                     </div>
-                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    <span class="app-alert field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
 
                     <div id="name-suggestion-panel" class="suggestion-panel hidden">
                         <p class="suggestion-panel-title">AI 상품명 추천 (선택)</p>
@@ -313,7 +312,7 @@
                         <button type="button" id="name-suggestion-button" class="suggestion-generate-button" disabled>
                             이름 생성
                         </button>
-                        <p id="name-suggestion-error" class="suggestion-error hidden"></p>
+                        <p id="name-suggestion-error" class="app-alert suggestion-error hidden"></p>
                         <div id="name-suggestion-results" class="suggestion-results"></div>
                     </div>
 
@@ -323,7 +322,7 @@
                                th:value="${form.price != null} ? ${#numbers.formatInteger(form.price, 0, 'COMMA')} : ''">
                         <span class="field-suffix">원</span>
                     </div>
-                    <span class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                    <span class="app-alert field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
                     <p class="field-hint">※ 옵션이 있으면 조합별 가격 = 기본가 + 옵션값 추가금</p>
 
                     <div class="surcharge-fold">
@@ -344,7 +343,7 @@
                                        th:value="${form.costPrice != null} ? ${#numbers.formatInteger(form.costPrice, 0, 'COMMA')} : ''">
                                 <span class="field-suffix">원</span>
                             </div>
-                            <span class="field-error" th:if="${#fields.hasErrors('costPrice')}" th:errors="*{costPrice}"></span>
+                            <span class="app-alert field-error" th:if="${#fields.hasErrors('costPrice')}" th:errors="*{costPrice}"></span>
                             <p id="margin-display" class="margin-display hidden"></p>
                         </div>
                     </div>
@@ -1450,6 +1449,7 @@
                 function showMessage(text, isError) {
                     messageEl.textContent = text || '';
                     messageEl.classList.toggle('error', !!isError);
+                    messageEl.classList.toggle('app-alert', !!isError);
                 }
 
                 function stopScanner() {

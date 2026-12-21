@@ -19,7 +19,7 @@
             .plan-summary-label { font-size: 0.95rem; font-weight: 700; }
 
             .plan-period { margin: 10px 2px 0; font-size: 0.88rem; color: var(--color-text-muted); }
-            .plan-expired { margin: 10px 2px 0; font-size: 0.88rem; font-weight: 700; color: var(--color-warn-text); }
+            .plan-expired { margin: 10px 2px 0; font-size: 0.88rem; font-weight: 700; }
             .contact-hint { margin: 0 2px; font-size: 0.85rem; color: var(--color-text-muted); }
             .hint { margin: 10px 2px 0; font-size: 0.8rem; color: var(--color-text-muted); }
 
@@ -38,7 +38,7 @@
                     <th:block th:replace="~{fragments/plan-usage :: badge(${planStatus.applied()})}"></th:block>
                 </div>
                 <p class="plan-period" th:if="${planStatus.pro()}" th:text="${planStatus.periodLabel()}">무기한</p>
-                <p class="plan-expired" th:if="${planStatus.expired()}"
+                <p class="app-alert plan-expired" th:if="${planStatus.expired()}"
                    th:text="'PRO 기간이 끝났어요(' + ${planStatus.expiresOn()} + ')'">PRO 기간이 끝났어요(2027-01-20)</p>
             </div>
 
