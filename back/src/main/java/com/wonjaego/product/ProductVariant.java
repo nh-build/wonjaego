@@ -103,6 +103,10 @@ public class ProductVariant extends BaseEntity {
         this.lowStockThreshold = lowStockThreshold;
     }
 
+    public void assignSku(String sku) {
+        this.sku = sku;
+    }
+
     public void updatePrice(BigDecimal price) {
         this.price = price;
     }

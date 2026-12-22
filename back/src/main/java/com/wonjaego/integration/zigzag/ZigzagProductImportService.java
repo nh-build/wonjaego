@@ -3,42 +3,23 @@ package com.wonjaego.integration.zigzag;
 import com.wonjaego.channel.ChannelCredentialService;
 import com.wonjaego.channel.ChannelType;
 import com.wonjaego.channel.DecryptedCredential;
-import com.wonjaego.channel.SalesChannel;
-import com.wonjaego.channel.SalesChannelService;
-import com.wonjaego.member.Member;
-import com.wonjaego.member.MemberRepository;
-import com.wonjaego.movement.MovementService;
-import com.wonjaego.movement.MovementType;
-import com.wonjaego.product.OptionGroup;
-import com.wonjaego.product.OptionGroupRepository;
-import com.wonjaego.product.OptionValue;
-import com.wonjaego.product.OptionValueRepository;
-import com.wonjaego.product.Product;
-import com.wonjaego.product.ProductRepository;
-import com.wonjaego.product.ProductVariant;
-import com.wonjaego.product.ProductVariantRepository;
+import com.wonjaego.integration.external.ExternalProduct;
+import com.wonjaego.integration.external.ExternalProductSyncService;
 import java.math.BigDecimal;
-import java.util.LinkedHashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
-// Imports a member's Zigzag products/옵션/재고/가격을 into wonjaego's own Product/ProductVariant
-// model. Every stock change still goes through MovementService (ADR 0001) — never a direct set.
-// A previously-imported product/variant (matched by Zigzag's own id, see Product/ProductVariant
-// external key fields) is updated in place rather than duplicated; its stock is reconciled to
-// the freshly-fetched quantity via an ADJUSTMENT movement instead of a raw INBOUND, so re-running
-// an import doesn't double-count stock already recorded on a previous run (ADR 0007).
+// Fetches a member's Zigzag products and translates the GraphQL response into channel-neutral
+// ExternalProducts. Saving them (find-or-create, 재고 맞추기, 채널 태그) is ExternalProductSyncService's job.
 @Slf4j
 @Service
 public class ZigzagProductImportService {
-
-    private static final String CHANNEL_NAME = "지그재그";
-    private static final String IMPORT_MEMO = "채널 임포트(지그재그)";
 
     // product_list는 확인 결과(2026-08-23) 인자를 하나도 받지 않는다 — 페이지네이션은 물론
     // 날짜/판매상태/카테고리 같은 필터 인자도 공식 스키마(zigzag.kr/_openapi/openapi.graphql)에
@@ -72,34 +53,16 @@ public class ZigzagProductImportService {
 
     private final ZigzagOpenApiClient zigzagOpenApiClient;
     private final ChannelCredentialService channelCredentialService;
-    private final SalesChannelService salesChannelService;
-    private final ProductRepository productRepository;
-    private final ProductVariantRepository productVariantRepository;
-    private final OptionGroupRepository optionGroupRepository;
-    private final OptionValueRepository optionValueRepository;
-    private final MemberRepository memberRepository;
-    private final MovementService movementService;
+    private final ExternalProductSyncService externalProductSyncService;
     private final String baseUrl;
 
     public ZigzagProductImportService(ZigzagOpenApiClient zigzagOpenApiClient,
                                        ChannelCredentialService channelCredentialService,
-                                       SalesChannelService salesChannelService,
-                                       ProductRepository productRepository,
-                                       ProductVariantRepository productVariantRepository,
-                                       OptionGroupRepository optionGroupRepository,
-                                       OptionValueRepository optionValueRepository,
-                                       MemberRepository memberRepository,
-                                       MovementService movementService,
+                                       ExternalProductSyncService externalProductSyncService,
                                        @Value("${wonjaego.zigzag.base-url}") String baseUrl) {
         this.zigzagOpenApiClient = zigzagOpenApiClient;
         this.channelCredentialService = channelCredentialService;
-        this.salesChannelService = salesChannelService;
-        this.productRepository = productRepository;
-        this.productVariantRepository = productVariantRepository;
-        this.optionGroupRepository = optionGroupRepository;
-        this.optionValueRepository = optionValueRepository;
-        this.memberRepository = memberRepository;
-        this.movementService = movementService;
+        this.externalProductSyncService = externalProductSyncService;
         this.baseUrl = baseUrl;
     }
 
@@ -108,23 +71,19 @@ public class ZigzagProductImportService {
         DecryptedCredential credential = channelCredentialService.getDecrypted(memberId, ChannelType.ZIGZAG);
         JsonNode data = zigzagOpenApiClient.query(credential.accessKey(), credential.secretKey(), baseUrl, PRODUCT_LIST_QUERY);
 
-        JsonNode zigzagProducts = data.path("product_list").path("item_list");
+        List<ExternalProduct> products = new ArrayList<>();
+        for (JsonNode zigzagProduct : data.path("product_list").path("item_list")) {
+            products.add(toExternalProduct(zigzagProduct));
+        }
         // 저장 전 검증 — 실제로 뭘 가져왔는지 로그로 먼저 남긴다. 이 환경엔 실제 지그재그 계정이
         // 없어 라이브로 눈으로 확인할 수는 없지만, 매핑이 잘못됐을 때 원인을 바로 알 수 있도록
         // 커밋 전에 항상 남기는 상시 로그로 둔다 (일회성 디버그 출력이 아님). SalesChannel
-        // 생성(findOrCreateByName)조차 이 로그보다 먼저 DB에 쓰지 않도록 뒤에 둔다.
-        for (JsonNode zigzagProduct : zigzagProducts) {
-            logParsedProduct(zigzagProduct);
-        }
+        // 생성조차 이 로그보다 먼저 DB에 쓰지 않도록 반영(sync)은 뒤에 둔다.
+        products.forEach(this::logParsedProduct);
 
-        SalesChannel channel = salesChannelService.findOrCreateByName(memberId, CHANNEL_NAME);
-        Member member = memberRepository.getReferenceById(memberId);
+        externalProductSyncService.sync(memberId, ChannelType.ZIGZAG, products);
 
-        int productCount = 0;
-        for (JsonNode zigzagProduct : zigzagProducts) {
-            importProduct(memberId, member, channel, zigzagProduct);
-            productCount++;
-        }
+        int productCount = products.size();
         channelCredentialService.recordImport(memberId, ChannelType.ZIGZAG, productCount);
         log.info("지그재그 상품 {}건 가져오기 완료. memberId={}", productCount, memberId);
         if (productCount == KNOWN_PRODUCT_LIST_CAP) {
@@ -134,74 +93,43 @@ public class ZigzagProductImportService {
         return new ZigzagImportResult(productCount);
     }
 
-    private void logParsedProduct(JsonNode zigzagProduct) {
-        String name = zigzagProduct.path("name").asString();
-        log.info("[지그재그 가져오기 검증] 상품: {}", name);
-        for (JsonNode zigzagItem : zigzagProduct.path("item_list")) {
-            String optionLabel = attributeLabel(zigzagItem);
-            int quantity = zigzagItem.path("inventory").path("quantity").asInt(0);
-            BigDecimal price = itemPrice(zigzagItem);
+    private void logParsedProduct(ExternalProduct product) {
+        log.info("[지그재그 가져오기 검증] 상품: {}", product.name());
+        for (ExternalProduct.Variant variant : product.variants()) {
+            String optionLabel = variant.options().stream()
+                    .map(ExternalProduct.Option::value)
+                    .dropWhile(String::isEmpty)
+                    .collect(Collectors.joining(" / "));
             log.info("[지그재그 가져오기 검증]  - {} | 재고 {} | 가격 {}",
-                    optionLabel.isEmpty() ? name : optionLabel, quantity, price);
+                    optionLabel.isEmpty() ? product.name() : optionLabel, variant.stockQuantity(), variant.price());
         }
     }
 
-    private void importProduct(Long memberId, Member member, SalesChannel channel, JsonNode zigzagProduct) {
-        String externalProductId = zigzagProduct.path("id").asString();
-        String name = zigzagProduct.path("name").asString();
-        String imageUrl = zigzagProduct.path("image_list").path(0).path("image_url").asString(null);
-
-        Product product = productRepository
-                .findByMemberIdAndExternalChannelTypeAndExternalProductId(memberId, ChannelType.ZIGZAG, externalProductId)
-                .map(existing -> {
-                    existing.updateInfo(name);
-                    existing.updateExternalImageUrl(imageUrl);
-                    return existing;
-                })
-                .orElseGet(() -> {
-                    Product created = productRepository.save(new Product(member, name, ChannelType.ZIGZAG, externalProductId));
-                    created.updateExternalImageUrl(imageUrl);
-                    return created;
-                });
-
+    private ExternalProduct toExternalProduct(JsonNode zigzagProduct) {
+        List<ExternalProduct.Variant> variants = new ArrayList<>();
         for (JsonNode zigzagItem : zigzagProduct.path("item_list")) {
-            importItem(memberId, channel, product, zigzagItem);
+            variants.add(toExternalVariant(zigzagItem));
         }
+        return new ExternalProduct(
+                zigzagProduct.path("id").asString(),
+                zigzagProduct.path("name").asString(),
+                zigzagProduct.path("image_list").path(0).path("image_url").asString(null),
+                variants);
     }
 
-    private void importItem(Long memberId, SalesChannel channel, Product product, JsonNode zigzagItem) {
-        String externalItemId = zigzagItem.path("id").asString();
-        int quantity = zigzagItem.path("inventory").path("quantity").asInt(0);
-        BigDecimal price = itemPrice(zigzagItem);
-
-        Optional<ProductVariant> existingVariant =
-                productVariantRepository.findByProductIdAndExternalItemId(product.getId(), externalItemId);
-        if (existingVariant.isPresent()) {
-            ProductVariant variant = existingVariant.get();
-            variant.updatePrice(price);
-            reconcileStock(memberId, channel, variant, quantity);
-            return;
-        }
-
-        Set<OptionValue> optionValues = new LinkedHashSet<>();
+    private ExternalProduct.Variant toExternalVariant(JsonNode zigzagItem) {
+        List<ExternalProduct.Option> options = new ArrayList<>();
         for (JsonNode attribute : zigzagItem.path("attribute_list")) {
-            OptionGroup group = findOrCreateOptionGroup(product, attribute.path("name").asString());
-            optionValues.add(findOrCreateOptionValue(group, attribute.path("value").asString()));
+            options.add(new ExternalProduct.Option(
+                    attribute.path("name").asString(), attribute.path("value").asString()));
         }
-
-        ProductVariant variant = productVariantRepository.save(new ProductVariant(product, optionValues, price, externalItemId));
-        if (quantity > 0) {
-            movementService.record(memberId, variant.getId(), channel.getId(), MovementType.INBOUND, quantity, IMPORT_MEMO);
-        }
-    }
-
-    private void reconcileStock(Long memberId, SalesChannel channel, ProductVariant variant, int targetQuantity) {
-        int delta = targetQuantity - variant.getStockQuantity();
-        if (delta == 0) {
-            return;
-        }
-        MovementType type = delta > 0 ? MovementType.ADJUSTMENT_IN : MovementType.ADJUSTMENT_OUT;
-        movementService.record(memberId, variant.getId(), channel.getId(), type, Math.abs(delta), IMPORT_MEMO);
+        // item_code는 지금 SKU로 쓰지 않으므로 판매자 관리코드는 비워 넘긴다.
+        return new ExternalProduct.Variant(
+                zigzagItem.path("id").asString(),
+                options,
+                zigzagItem.path("inventory").path("quantity").asInt(0),
+                itemPrice(zigzagItem),
+                null);
     }
 
     // ItemSite.sales_price is deprecated in the real Open API schema (its own doc says the
@@ -210,26 +138,5 @@ public class ZigzagProductImportService {
     private BigDecimal itemPrice(JsonNode zigzagItem) {
         JsonNode firstSite = zigzagItem.path("site_list").path(0);
         return BigDecimal.valueOf(firstSite.path("original_price").asInt(0));
-    }
-
-    private String attributeLabel(JsonNode zigzagItem) {
-        StringBuilder label = new StringBuilder();
-        for (JsonNode attribute : zigzagItem.path("attribute_list")) {
-            if (!label.isEmpty()) {
-                label.append(" / ");
-            }
-            label.append(attribute.path("value").asString());
-        }
-        return label.toString();
-    }
-
-    private OptionGroup findOrCreateOptionGroup(Product product, String name) {
-        return optionGroupRepository.findByProductIdAndName(product.getId(), name)
-                .orElseGet(() -> optionGroupRepository.save(new OptionGroup(product, name)));
-    }
-
-    private OptionValue findOrCreateOptionValue(OptionGroup group, String value) {
-        return optionValueRepository.findByOptionGroupIdAndValue(group.getId(), value)
-                .orElseGet(() -> optionValueRepository.save(new OptionValue(group, value)));
     }
 }
