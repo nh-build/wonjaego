@@ -1,8 +1,6 @@
 package com.wonjaego.admin;
 
-import java.util.Arrays;
-import java.util.Set;
-import java.util.stream.Collectors;
+import com.wonjaego.common.UsernameList;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -13,13 +11,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminAccounts {
 
-    private final Set<String> usernames;
+    private final UsernameList usernames;
 
     public AdminAccounts(@Value("${wonjaego.admin.usernames:}") String usernames) {
-        this.usernames = Arrays.stream(usernames.split(","))
-                .map(String::trim)
-                .filter(name -> !name.isEmpty())
-                .collect(Collectors.toUnmodifiableSet());
+        this.usernames = UsernameList.parse(usernames);
     }
 
     public boolean isAdmin(String username) {

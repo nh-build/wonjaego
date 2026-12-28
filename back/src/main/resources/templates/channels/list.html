@@ -85,14 +85,14 @@
             <div class="channel-card" th:each="item : ${items}">
                 <span class="channel-name" th:text="${item.channelType().label}"></span>
                 <div class="channel-card-actions">
-                    <span th:if="${item.channelType().integrationSupported}" class="status-dot"
+                    <span th:if="${item.open() or item.connected()}" class="status-dot"
                           th:classappend="${item.connected()} ? 'connected' : ''"></span>
-                    <a th:if="${item.channelType().integrationSupported and item.connected()}"
+                    <a th:if="${item.connected()}"
                        th:href="@{'/channels/' + ${item.credentialId()}}"
                        class="channel-action-button manage">관리</a>
-                    <a th:if="${item.channelType().integrationSupported and !item.connected()}"
-                       href="/channels/connect" class="channel-action-button connect">연동하기</a>
-                    <span th:unless="${item.channelType().integrationSupported}"
+                    <a th:if="${item.open() and !item.connected()}"
+                       th:href="@{/channels/connect(channelType=${item.channelType()})}" class="channel-action-button connect">연동하기</a>
+                    <span th:unless="${item.open() or item.connected()}"
                           class="channel-action-button unsupported">준비중</span>
                 </div>
             </div>

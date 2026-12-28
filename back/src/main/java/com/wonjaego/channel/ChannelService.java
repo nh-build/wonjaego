@@ -20,19 +20,20 @@ public class ChannelService {
     private final ChannelCredentialRepository channelCredentialRepository;
     private final ChannelCredentialService channelCredentialService;
     private final ZigzagProductImportService zigzagProductImportService;
+    private final ChannelAvailability channelAvailability;
 
     @Transactional(readOnly = true)
-    public List<ChannelListItem> listChannels(Long memberId) {
+    public List<ChannelListItem> listChannels(Long memberId, String username) {
         return DISPLAY_ORDER.stream()
-                .map(type -> toListItem(memberId, type))
+                .map(type -> toListItem(memberId, type, channelAvailability.isOpen(type, username)))
                 .toList();
     }
 
-    private ChannelListItem toListItem(Long memberId, ChannelType type) {
+    private ChannelListItem toListItem(Long memberId, ChannelType type, boolean open) {
         return channelCredentialRepository.findByMemberIdAndChannelType(memberId, type)
                 .filter(credential -> credential.getStatus() == ChannelConnectionStatus.CONNECTED)
-                .map(credential -> new ChannelListItem(type, true, credential.getId()))
-                .orElseGet(() -> new ChannelListItem(type, false, null));
+                .map(credential -> new ChannelListItem(type, open, true, credential.getId()))
+                .orElseGet(() -> new ChannelListItem(type, open, false, null));
     }
 
     @Transactional(readOnly = true)

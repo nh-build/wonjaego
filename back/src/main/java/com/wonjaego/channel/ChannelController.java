@@ -24,7 +24,7 @@ public class ChannelController {
 
     @GetMapping("/channels")
     public String list(@AuthenticationPrincipal MemberPrincipal principal, Model model) {
-        model.addAttribute("items", channelService.listChannels(principal.getMemberId()));
+        model.addAttribute("items", channelService.listChannels(principal.getMemberId(), principal.getUsername()));
         return "channels/list";
     }
 

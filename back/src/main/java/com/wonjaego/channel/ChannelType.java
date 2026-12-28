@@ -4,29 +4,22 @@ package com.wonjaego.channel;
 // (a seller's free-text channel tag, ADR 0005) — this enumerates platforms wonjaego knows how
 // to talk to via API, not channels a seller has manually registered. Role is no longer a
 // static property of the platform — see ChannelCredential.role, which a seller sets per
-// connection on the management screen.
+// connection on the management screen. Whether a seller may connect a platform depends on the
+// seller, so that lives in ChannelAvailability, not here.
 public enum ChannelType {
 
-    ZIGZAG("지그재그", true),
-    SMARTSTORE("스마트스토어", false),
-    COUPANG("쿠팡", false),
-    ABLY("에이블리", false);
+    ZIGZAG("지그재그"),
+    SMARTSTORE("스마트스토어"),
+    COUPANG("쿠팡"),
+    ABLY("에이블리");
 
     private final String label;
-    private final boolean integrationSupported;
 
-    ChannelType(String label, boolean integrationSupported) {
+    ChannelType(String label) {
         this.label = label;
-        this.integrationSupported = integrationSupported;
     }
 
     public String getLabel() {
         return label;
-    }
-
-    // Only ZIGZAG has a real API integration today — the others are selectable but show a
-    // "준비중" notice instead of a key-entry form.
-    public boolean isIntegrationSupported() {
-        return integrationSupported;
     }
 }
