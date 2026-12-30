@@ -105,6 +105,9 @@
             background: var(--color-tile); border-radius: 999px; padding: 4px 10px; white-space: nowrap;
         }
 
+        .import-note { margin: 8px 2px 0; font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.6; }
+        .import-progress { font-weight: 700; color: var(--color-text); }
+
         .role-footnote { margin: 20px 2px 0; font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.6; }
     </style>
 </head>
@@ -114,6 +117,9 @@
         <div th:if="${error}" class="app-alert global-message error" th:text="${error}"></div>
         <div th:if="${importResult != null}" class="app-alert global-message success"
              th:text="${importResult.productCount()} + '개 상품을 가져왔어요!'"></div>
+
+        <div th:if="${channel.canImportProducts() and channel.importStatus().name() == 'FAILED'}" class="app-alert global-message error"
+             th:text="${#temporals.format(channel.importStartedAt(), 'yyyy-MM-dd HH:mm')} + '에 시작한 상품 가져오기가 실패했어요. ' + ${channel.importFailureReason()}"></div>
 
         <div class="status-card">
             <div class="status-card-main">
@@ -161,11 +167,17 @@
                     </svg>
                 </span>
                 <span class="action-body">
-                    <span class="action-title" th:text="'지그재그 상품 불러오기'"></span>
-                    <span class="action-detail" th:text="${channel.lastImportedCount() != null} ? ('최근 ' + ${channel.lastImportedCount()} + '개 · ' + ${#temporals.format(channel.lastImportedAt(), 'yyyy-MM-dd HH:mm')}) : '지그재그 상품을 원재고로 가져와요'"></span>
+                    <span class="action-title" th:text="${channel.channelType().name() == 'SMARTSTORE'} ? '스마트스토어 상품 가져오기' : '지그재그 상품 불러오기'"></span>
+                    <span class="action-detail" th:text="${channel.lastImportedCount() != null} ? ('최근 ' + ${channel.lastImportedCount()} + '개 · ' + ${#temporals.format(channel.lastImportedAt(), 'yyyy-MM-dd HH:mm')}) : (${channel.channelType().label} + ' 상품을 원재고로 가져와요')"></span>
                 </span>
             </button>
         </form>
+        <th:block th:if="${channel.canImportProducts() and channel.channelType().name() == 'SMARTSTORE'}">
+            <p class="import-note">다시 가져오면 원재고 재고가 스마트스토어 재고 수량으로 맞춰져요.</p>
+            <p th:if="${channel.importStatus().name() == 'IMPORTING'}" class="import-note import-progress">가져오는 중이에요. 상품이 많으면 몇 분 걸려요. 잠시 후 이 화면을 다시 열어 확인해 주세요.</p>
+            <p th:if="${channel.importStatus().name() == 'COMPLETED' and channel.lastSkippedCount() > 0}" class="import-note"
+               th:text="'옵션을 옮길 수 없는 상품 ' + ${channel.lastSkippedCount()} + '개는 건너뛰었어요. 표준형 옵션 상품이거나 사용하는 옵션 조합이 없는 상품이에요.'"></p>
+        </th:block>
 
         <div class="action-row disabled">
             <span class="action-icon">

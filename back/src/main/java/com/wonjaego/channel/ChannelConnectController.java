@@ -2,9 +2,10 @@ package com.wonjaego.channel;
 
 import com.wonjaego.integration.smartstore.SmartstoreApiException;
 import com.wonjaego.integration.smartstore.SmartstoreAuthService;
+import com.wonjaego.integration.smartstore.SmartstoreFailureGuide;
 import com.wonjaego.member.MemberPrincipal;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,25 +16,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@RequiredArgsConstructor
 public class ChannelConnectController {
 
     private final ChannelCredentialService channelCredentialService;
     private final ChannelCredentialRepository channelCredentialRepository;
     private final ChannelAvailability channelAvailability;
     private final SmartstoreAuthService smartstoreAuthService;
-    private final String smartstoreServerIp;
-
-    public ChannelConnectController(ChannelCredentialService channelCredentialService,
-                                    ChannelCredentialRepository channelCredentialRepository,
-                                    ChannelAvailability channelAvailability,
-                                    SmartstoreAuthService smartstoreAuthService,
-                                    @Value("${wonjaego.smartstore.server-ip:}") String smartstoreServerIp) {
-        this.channelCredentialService = channelCredentialService;
-        this.channelCredentialRepository = channelCredentialRepository;
-        this.channelAvailability = channelAvailability;
-        this.smartstoreAuthService = smartstoreAuthService;
-        this.smartstoreServerIp = smartstoreServerIp.trim();
-    }
+    private final SmartstoreFailureGuide smartstoreFailureGuide;
 
     @GetMapping("/channels/connect")
     public String form(@AuthenticationPrincipal MemberPrincipal principal,
@@ -67,7 +57,7 @@ public class ChannelConnectController {
                             form.getAccessKey().trim(), form.getSecretKey().trim());
                     return "redirect:/channels/" + credential.getId();
                 } catch (SmartstoreApiException e) {
-                    bindingResult.reject("invalid", smartstoreFailureMessage(e.getReason()));
+                    bindingResult.reject("invalid", smartstoreFailureGuide.messageFor(e.getReason()));
                 }
             }
         }
@@ -83,21 +73,12 @@ public class ChannelConnectController {
         return channelCredentialService.connect(memberId, channelType, accessKey, secretKey);
     }
 
-    private String smartstoreFailureMessage(SmartstoreApiException.Reason reason) {
-        return switch (reason) {
-            case AUTH_FAILED -> "애플리케이션 ID나 시크릿이 맞지 않아요. 커머스API센터에서 다시 복사해 주세요.";
-            case IP_NOT_ALLOWED -> "원재고 서버 IP" + (smartstoreServerIp.isEmpty() ? "" : "(" + smartstoreServerIp + ")")
-                    + "를 등록해 주세요. 커머스API센터에서 내 애플리케이션의 'API 호출 IP'에 추가하면 돼요.";
-            case RATE_LIMITED, TEMPORARY -> "네이버가 지금 응답하지 않아요. 잠시 후 다시 시도해 주세요.";
-        };
-    }
-
     private void addFormOptions(MemberPrincipal principal, Model model) {
         model.addAttribute("channelTypes", ChannelType.values());
         model.addAttribute("openTypes", channelAvailability.openTypes(principal.getUsername()));
         model.addAttribute("zigzagConnected", isConnected(principal, ChannelType.ZIGZAG));
         model.addAttribute("smartstoreConnected", isConnected(principal, ChannelType.SMARTSTORE));
-        model.addAttribute("smartstoreServerIp", smartstoreServerIp);
+        model.addAttribute("smartstoreServerIp", smartstoreFailureGuide.getServerIp());
     }
 
     private boolean isConnected(MemberPrincipal principal, ChannelType channelType) {

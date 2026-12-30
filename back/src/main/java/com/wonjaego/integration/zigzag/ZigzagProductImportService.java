@@ -8,7 +8,6 @@ import com.wonjaego.integration.external.ExternalProductSyncService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -75,12 +74,6 @@ public class ZigzagProductImportService {
         for (JsonNode zigzagProduct : data.path("product_list").path("item_list")) {
             products.add(toExternalProduct(zigzagProduct));
         }
-        // 저장 전 검증 — 실제로 뭘 가져왔는지 로그로 먼저 남긴다. 이 환경엔 실제 지그재그 계정이
-        // 없어 라이브로 눈으로 확인할 수는 없지만, 매핑이 잘못됐을 때 원인을 바로 알 수 있도록
-        // 커밋 전에 항상 남기는 상시 로그로 둔다 (일회성 디버그 출력이 아님). SalesChannel
-        // 생성조차 이 로그보다 먼저 DB에 쓰지 않도록 반영(sync)은 뒤에 둔다.
-        products.forEach(this::logParsedProduct);
-
         externalProductSyncService.sync(memberId, ChannelType.ZIGZAG, products);
 
         int productCount = products.size();
@@ -91,18 +84,6 @@ public class ZigzagProductImportService {
                     + "실제로는 더 많은 상품이 있는데 잘렸을 수 있습니다. memberId={}", KNOWN_PRODUCT_LIST_CAP, memberId);
         }
         return new ZigzagImportResult(productCount);
-    }
-
-    private void logParsedProduct(ExternalProduct product) {
-        log.info("[지그재그 가져오기 검증] 상품: {}", product.name());
-        for (ExternalProduct.Variant variant : product.variants()) {
-            String optionLabel = variant.options().stream()
-                    .map(ExternalProduct.Option::value)
-                    .dropWhile(String::isEmpty)
-                    .collect(Collectors.joining(" / "));
-            log.info("[지그재그 가져오기 검증]  - {} | 재고 {} | 가격 {}",
-                    optionLabel.isEmpty() ? product.name() : optionLabel, variant.stockQuantity(), variant.price());
-        }
     }
 
     private ExternalProduct toExternalProduct(JsonNode zigzagProduct) {

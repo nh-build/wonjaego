@@ -62,6 +62,26 @@ public class ChannelCredentialService {
                 .ifPresent(credential -> credential.recordImport(LocalDateTime.now(), count));
     }
 
+    @Transactional
+    public void startImport(Long memberId, ChannelType channelType) {
+        channelCredentialRepository.findByMemberIdAndChannelType(memberId, channelType)
+                .orElseThrow(() -> new ChannelCredentialNotFoundException(channelType))
+                .startImport(LocalDateTime.now());
+    }
+
+    // 작업이 도는 사이 셀러가 탈퇴하면 행이 없다. 그때는 남길 곳이 없으므로 아무것도 하지 않는다(failImport도 같다).
+    @Transactional
+    public void completeImport(Long memberId, ChannelType channelType, int count, int skippedCount) {
+        channelCredentialRepository.findByMemberIdAndChannelType(memberId, channelType)
+                .ifPresent(credential -> credential.completeImport(LocalDateTime.now(), count, skippedCount));
+    }
+
+    @Transactional
+    public void failImport(Long memberId, ChannelType channelType, String reason) {
+        channelCredentialRepository.findByMemberIdAndChannelType(memberId, channelType)
+                .ifPresent(credential -> credential.failImport(reason));
+    }
+
     @Transactional(readOnly = true)
     public DecryptedCredential getDecrypted(Long memberId, ChannelType channelType) {
         ChannelCredential credential = channelCredentialRepository.findByMemberIdAndChannelType(memberId, channelType)

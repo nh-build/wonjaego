@@ -13,6 +13,8 @@ public class SmartstoreApiException extends RuntimeException {
         IP_NOT_ALLOWED,
         // 초당 호출 한도를 넘었다(429).
         RATE_LIMITED,
+        // 조회한 상품이 없다(404). 목록을 받은 뒤 삭제된 경우다.
+        NOT_FOUND,
         // 네이버 쪽 오류(5xx)나 네트워크 오류.
         TEMPORARY
     }

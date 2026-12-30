@@ -18,6 +18,7 @@ import com.wonjaego.product.ProductVariantRepository;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,10 @@ public class ExternalProductSyncService {
 
     @Transactional
     public void sync(Long memberId, ChannelType channelType, List<ExternalProduct> externalProducts) {
+        // 저장 전 검증 — 실제로 뭘 가져왔는지 DB에 쓰기 전에 남기는 상시 로그(일회성 디버그 출력이 아님). 실제 채널
+        // 계정으로는 운영에서만 확인할 수 있어, 매핑이 잘못됐을 때 원인을 바로 찾기 위해서다.
+        externalProducts.forEach(product -> logParsedProduct(channelType, product));
+
         SalesChannel channel = salesChannelService.findOrCreateByName(memberId, channelType.getLabel());
         String memo = "채널 임포트(" + channelType.getLabel() + ")";
         Member member = memberRepository.getReferenceById(memberId);
@@ -53,6 +58,18 @@ public class ExternalProductSyncService {
             for (ExternalProduct.Variant externalVariant : externalProduct.variants()) {
                 syncVariant(memberId, channel, memo, product, externalVariant);
             }
+        }
+    }
+
+    private void logParsedProduct(ChannelType channelType, ExternalProduct product) {
+        log.info("[{} 가져오기 검증] 상품: {}", channelType.getLabel(), product.name());
+        for (ExternalProduct.Variant variant : product.variants()) {
+            String optionLabel = variant.options().stream()
+                    .map(ExternalProduct.Option::value)
+                    .dropWhile(String::isEmpty)
+                    .collect(Collectors.joining(" / "));
+            log.info("[{} 가져오기 검증]  - {} | 재고 {} | 가격 {}", channelType.getLabel(),
+                    optionLabel.isEmpty() ? product.name() : optionLabel, variant.stockQuantity(), variant.price());
         }
     }
 

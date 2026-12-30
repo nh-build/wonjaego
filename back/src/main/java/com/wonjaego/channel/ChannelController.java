@@ -1,7 +1,6 @@
 package com.wonjaego.channel;
 
 import com.wonjaego.integration.zigzag.ZigzagApiException;
-import com.wonjaego.integration.zigzag.ZigzagImportResult;
 import com.wonjaego.member.MemberPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -55,8 +54,8 @@ public class ChannelController {
     public String importProducts(@AuthenticationPrincipal MemberPrincipal principal, @PathVariable Long id,
                                   RedirectAttributes redirectAttributes) {
         try {
-            ZigzagImportResult result = channelService.importProducts(principal.getMemberId(), id);
-            redirectAttributes.addFlashAttribute("importResult", result);
+            channelService.importProducts(principal.getMemberId(), id)
+                    .ifPresent(result -> redirectAttributes.addFlashAttribute("importResult", result));
         } catch (ZigzagApiException | InvalidChannelOperationException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

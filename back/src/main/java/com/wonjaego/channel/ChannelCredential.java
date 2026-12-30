@@ -52,6 +52,17 @@ public class ChannelCredential extends BaseEntity {
 
     private Integer lastImportedCount;
 
+    // 뒤에서 도는 상품 가져오기 작업의 상태. 이 컬럼이 생기기 전 행은 null이다(getImportStatus가 NONE으로 읽는다).
+    @Enumerated(EnumType.STRING)
+    private ImportStatus importStatus;
+
+    private LocalDateTime importStartedAt;
+
+    private String importFailureReason;
+
+    // 마지막으로 완료된 가져오기에서 옮길 수 없어 건너뛴 상품 수.
+    private Integer lastSkippedCount;
+
     public ChannelCredential(Member member, ChannelType channelType, String encryptedAccessKey, String encryptedSecretKey,
                               LocalDateTime connectedAt) {
         this.member = member;
@@ -83,5 +94,27 @@ public class ChannelCredential extends BaseEntity {
     public void recordImport(LocalDateTime importedAt, int count) {
         this.lastImportedAt = importedAt;
         this.lastImportedCount = count;
+    }
+
+    public ImportStatus getImportStatus() {
+        return importStatus == null ? ImportStatus.NONE : importStatus;
+    }
+
+    public void startImport(LocalDateTime startedAt) {
+        this.importStatus = ImportStatus.IMPORTING;
+        this.importStartedAt = startedAt;
+        this.importFailureReason = null;
+    }
+
+    public void completeImport(LocalDateTime importedAt, int count, int skippedCount) {
+        recordImport(importedAt, count);
+        this.lastSkippedCount = skippedCount;
+        this.importStatus = ImportStatus.COMPLETED;
+    }
+
+    // 마지막으로 성공한 가져오기 기록은 그대로 둔다.
+    public void failImport(String reason) {
+        this.importStatus = ImportStatus.FAILED;
+        this.importFailureReason = reason;
     }
 }
