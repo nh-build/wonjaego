@@ -10,6 +10,7 @@ public class SmartstoreApiException extends RuntimeException {
         // 애플리케이션 ID·시크릿이 틀렸거나, 상품 조회 등에서 토큰이 거절됐다(401).
         AUTH_FAILED,
         // 셀러 애플리케이션의 "API 호출 IP"에 원재고 서버 IP가 없다(403).
+        // 상품 조회에서는 애플리케이션에 상품 조회 권한이 없는 경우일 수도 있다.
         IP_NOT_ALLOWED,
         // 초당 호출 한도를 넘었다(429).
         RATE_LIMITED,

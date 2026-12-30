@@ -349,7 +349,7 @@ class SmartstoreProductImportTest {
     @ParameterizedTest
     @CsvSource({
             "AUTH_FAILED, 애플리케이션 ID나 시크릿이 맞지 않아요",
-            "IP_NOT_ALLOWED, 원재고 서버 IP(203.0.113.7)를 등록해 주세요",
+            "IP_NOT_ALLOWED, 원재고 서버 IP(203.0.113.7) 등록과 상품 조회 권한을 확인해 주세요",
             "RATE_LIMITED, 잠시 후 다시 시도해 주세요",
             "TEMPORARY, 잠시 후 다시 시도해 주세요"
     })

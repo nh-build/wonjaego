@@ -61,7 +61,7 @@ public class SmartstoreProductImportService {
             importProducts(memberId);
         } catch (SmartstoreApiException e) {
             log.warn("스마트스토어 상품 가져오기 실패. memberId={}, reason={}", memberId, e.getReason());
-            fail(memberId, failureGuide.messageFor(e.getReason()));
+            fail(memberId, failureGuide.importMessageFor(e.getReason()));
         } catch (ChannelCredentialNotFoundException e) {
             log.info("스마트스토어 연결이 해제돼 상품 가져오기를 멈춥니다. memberId={}", memberId);
             fail(memberId, "스마트스토어 연결이 해제돼 가져오기를 멈췄어요.");
